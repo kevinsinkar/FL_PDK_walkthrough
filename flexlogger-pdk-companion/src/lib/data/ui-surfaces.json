@@ -7,41 +7,128 @@
       "icon": "📋",
       "where": "Left pane in FlexLogger — channel rows under collapsible Display Group headings, with Name / Live Value / Details / Alarms columns.",
       "visible": true,
-      "screenshotAsset": "assets/fl-ui/channel-spec-full.png",
-      "imageSource": "live",
-      "caption": "Live capture — Analog Tachometer plug-in providing the 'Current Speed' (RPM) channel under Local System.",
+      "screenshotAsset": "assets/fl-user-manual/alternative-configuration-plug-in-parameters__screenshot-6.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual — resulting channel table after a parameter-driven channel reconfiguration. (Live capture pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
-        {
-          "id": "plugin-group-bar",
-          "rect": [4, 22, 92, 6.5],
-          "label": "Plug-in group bar (Add Channels destination)",
-          "fedBy": ["add-channels:channels"]
-        },
-        {
-          "id": "channel-row",
-          "rect": [5, 30.5, 91, 3.5],
-          "label": "Channel row (Create Channel destination)",
-          "fedBy": ["create-channel-v2:mode"]
-        },
-        {
-          "id": "channel-row-name-column",
-          "rect": [14, 30.5, 30, 3.5],
-          "label": "Channel Name column (Default Channel Name)",
-          "fedBy": ["create-channel-v2:default-channel-name"]
-        },
-        {
-          "id": "channel-row-id-column",
-          "rect": [5, 30.5, 8, 3.5],
-          "label": "Channel ID column (Unique Channel Identifier)",
-          "fedBy": []
-        },
-        {
-          "id": "configure-gear",
-          "rect": [88, 22, 4, 6],
-          "label": "Configure gear (opens Plug-in Properties)",
-          "fedBy": []
-        }
+        { "id": "plugin-group-bar", "rect": [4, 22, 92, 6.5], "label": "Plug-in group bar (Add Channels destination)", "fedBy": ["add-channels:channels"] },
+        { "id": "configure-gear", "rect": [88, 22, 4, 6], "label": "Configure gear (opens Plug-in Properties)", "fedBy": [] },
+        { "id": "channel-row", "rect": [5, 30.5, 91, 3.5], "label": "Channel row (Create Channel destination)", "fedBy": ["create-channel-v2:mode"] },
+        { "id": "channel-row-name-column", "rect": [14, 30.5, 30, 3.5], "label": "Channel Name column (Default Channel Name)", "fedBy": ["create-channel-v2:default-channel-name"] },
+        { "id": "channel-row-id-column", "rect": [5, 30.5, 8, 3.5], "label": "Channel ID column (Unique Channel Identifier)", "fedBy": [] }
       ]
+    },
+    {
+      "id": "plugin-properties",
+      "label": "Plug-in Properties dialog",
+      "icon": "⚙️",
+      "where": "Top-level Configuration dialog opened by the Configure gear on the plug-in header. Every Plugin Write Parameter VI creates a labeled control here.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/alternative-configuration-plug-in-parameters__screenshot-5.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual — resulting plug-in Properties dialog after a parameter set is registered. (Live capture pending — will land when Phase 2 BD work merges to main.)",
+      "hotspotRegions": [
+        { "id": "name-field", "rect": [6, 8, 88, 11], "label": "Name field (Plugin Write String)", "fedBy": ["plugin-write-string:name", "plugin-write-string:value"] },
+        { "id": "i32-field", "rect": [6, 19.5, 88, 11], "label": "Integer field (Plugin Write I32)", "fedBy": ["plugin-write-i32:name", "plugin-write-i32:value"] },
+        { "id": "dbl-field", "rect": [6, 31, 88, 11], "label": "Numeric field (Plugin Write DBL)", "fedBy": ["plugin-write-dbl:name", "plugin-write-dbl:value"] },
+        { "id": "enum-dropdown", "rect": [6, 53, 88, 13], "label": "Drop-down (Plugin Write Enum)", "fedBy": ["plugin-write-enum:name", "plugin-write-enum:possible-values", "plugin-write-enum:current-value"] },
+        { "id": "channel-selector", "rect": [6, 68, 88, 13], "label": "Channel selector (Plugin Write Single/N Channel)", "fedBy": ["plugin-write-single-channel:name", "plugin-write-n-channel:name"] }
+      ]
+    },
+    {
+      "id": "channel-properties",
+      "label": "Per-channel Properties pane",
+      "icon": "🔧",
+      "where": "Right pane / channel detail dialog shown when a channel row is selected. Channel Write Parameter VIs populate the Configuration tab.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/channel-specific-parameters__screenshot.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual — block-diagram example of `Channel Write Parameter` VIs creating per-channel controls. (Live capture of the Configuration tab pending — will land when Phase 2 BD work merges to main.)",
+      "hotspotRegions": [
+        { "id": "config-tab", "rect": [0.5, 0.5, 13, 5], "label": "Configuration tab (active)", "fedBy": [] },
+        { "id": "param-area", "rect": [2, 7, 96, 80], "label": "Per-channel parameter area (Channel Write * destination)", "fedBy": ["channel-write-boolean:name", "channel-write-dbl:name", "channel-write-i32:name", "channel-write-string:name", "channel-write-enum:name"] }
+      ]
+    },
+    {
+      "id": "channel-viewer",
+      "label": "Channel Viewer",
+      "icon": "📈",
+      "where": "Live trace area in the Screen tab — analog graphs, digital traces, axis labels with units, time-axis dt and t0.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/interactively-testing-plug-ins__screenshot-2.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual — Plugin Environment Simulator running an unmodified Produce Data plug-in, showing the Channel Data chart. (Live FlexLogger Screen tab capture pending — will land when Phase 2 BD work merges to main.)",
+      "hotspotRegions": [
+        { "id": "trace-area", "rect": [4, 2, 53, 22], "label": "Trace area (Write Data destination)", "fedBy": ["write-data:data"] },
+        { "id": "yaxis-unit", "rect": [4, 12, 3, 4], "label": "Y-axis unit label", "fedBy": ["create-channel-v2:unit", "update-channels-unit:unit"] },
+        { "id": "time-axis", "rect": [4, 23, 53, 3], "label": "Time axis (Set Stream Timing dt/t0, Set Plugin Timing period)", "fedBy": ["set-stream-timing:dt", "set-plugin-timing:timing-method", "set-plugin-timing:timing-period"] },
+        { "id": "legend", "rect": [64, 3, 18, 6], "label": "Trace legend (Default Channel Name)", "fedBy": ["create-channel-v2:default-channel-name"] }
+      ]
+    },
+    {
+      "id": "setpoint-widget",
+      "label": "Setpoint widget (Run/Test panel)",
+      "icon": "🎛️",
+      "where": "User-editable setpoint controls in the Run/Test panel — numeric entry boxes or digital toggles.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/interactively-testing-plug-ins__screenshot-5.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual — Plugin Environment Simulator's 'Update Setpoint Channels' widget — used to inject setpoint values into a Consume-Setpoint plug-in. (Live FlexLogger Run/Test panel capture pending — will land when Phase 2 BD work merges to main.)",
+      "hotspotRegions": [
+        { "id": "slider", "rect": [75, 1, 8, 80], "label": "Setpoint slider / numeric entry", "fedBy": ["create-channel-v2:mode", "create-channel-v2:default-channel-name", "read-latest-setpoints-by-channel-identifier:unique-channel-identifiers"] },
+        { "id": "indicator-gauge", "rect": [84, 8, 14, 22], "label": "Producer-channel indicator (gauge / numeric display)", "fedBy": [] }
+      ]
+    },
+    {
+      "id": "tdms-log",
+      "label": "TDMS log artifact",
+      "icon": "💾",
+      "where": "Recorded TDMS file written by FlexLogger. `Set File Metadata` properties land inside the .tdms; `Log Event` entries appear in its Alarms & Events channel.",
+      "visible": true,
+      "imageSource": "manual",
+      "caption": "Live FlexLogger Logging Specification tab capture pending — will land when Phase 2 BD work merges to main. The TDMS file `Set File Metadata` writes to lands inside this artifact; open in TDMS Viewer or DIAdem to inspect properties and the Alarms & Events channel.",
+      "hotspotRegions": [
+        { "id": "base-path", "rect": [5, 18, 60, 5], "label": "Base path (where .tdms files are written)", "fedBy": [] },
+        { "id": "filename-template", "rect": [5, 26, 60, 5], "label": "File name template", "fedBy": [] },
+        { "id": "metadata-note", "rect": [5, 14, 20, 4], "label": "Set File Metadata writes properties INSIDE this file", "fedBy": ["set-file-metadata:metadata", "set-stream-timing:start-time", "log-event:message"] }
+      ]
+    },
+    {
+      "id": "errors-pane",
+      "label": "Errors and Warnings pane",
+      "icon": "⚠️",
+      "where": "Bottom pane showing detailed error messages from plug-ins, with a red error icon on the plug-in header and an Error indicator next to Stop Test.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/viewing-errors-in-flexlogger__screenshot.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual screenshot — Errors and Warnings pane (bottom) showing two errors from a plug-in, plus the red error icon next to 'IVI Meter - DC Voltage' in the plug-in header.",
+      "hotspotRegions": [
+        { "id": "error-icon-on-header", "rect": [13, 21, 2, 5], "label": "Red error icon on plug-in header (fed by error clusters of every VI in Process)", "fedBy": [] },
+        { "id": "error-pane", "rect": [0.5, 67, 99, 30], "label": "Errors and Warnings pane — every VI's error out flows here", "fedBy": [] }
+      ]
+    },
+    {
+      "id": "plugin-header",
+      "label": "Plug-in header / Command button",
+      "icon": "🔘",
+      "where": "Plug-in name bar in the Channel Specification, with Configure gear / Delete icons. `Plugin Write Command` creates a button rendered here or in the Properties dialog.",
+      "visible": true,
+      "screenshotAsset": "assets/fl-user-manual/commands__screenshot-2.png",
+      "imageSource": "manual",
+      "caption": "NI User Manual screenshot — 'Tare' Command button on the Scale plug-in header, between the plug-in name and the Configure gear.",
+      "hotspotRegions": [
+        { "id": "command-button", "rect": [80, 30, 5, 22], "label": "Command button (Plugin Write Command)", "fedBy": ["plugin-write-command:name"] },
+        { "id": "name-bar", "rect": [4, 30, 30, 22], "label": "Plug-in name bar", "fedBy": [] }
+      ]
+    },
+    {
+      "id": "no-ui",
+      "label": "No UI mapping (internal)",
+      "icon": "◌",
+      "where": "Class wires, error clusters, Found outputs, Stream Names, and other internal terminals with no FlexLogger UI surface.",
+      "visible": false,
+      "caption": "These terminals carry data through plug-in dataflow but produce no operator-visible widget.",
+      "hotspotRegions": []
     }
   ]
 }

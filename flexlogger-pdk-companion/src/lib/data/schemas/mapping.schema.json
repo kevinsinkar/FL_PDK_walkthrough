@@ -71,26 +71,29 @@
           "description": "Mirrors vis.json category for fast cheatsheet filtering."
         },
         "bdCoordinates": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["template", "stage", "rect"],
-          "properties": {
-            "template": {
-              "type": "string",
-              "enum": ["producer", "calculator", "consumer", "command"]
-            },
-            "stage": {
-              "type": "string",
-              "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
-            },
-            "rect": {
-              "type": "array",
-              "items": { "type": "number", "minimum": 0, "maximum": 100 },
-              "minItems": 4,
-              "maxItems": 4
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["template", "stage", "rect"],
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": ["producer", "calculator", "consumer", "command"]
+              },
+              "stage": {
+                "type": "string",
+                "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+              },
+              "rect": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 100 },
+                "minItems": 4,
+                "maxItems": 4
+              }
             }
           },
-          "description": "Optional. Hotspot coordinates [x, y, w, h] (percentages of the natural BD image size) for the BD-side click target in the mapping viewer. Only one entry per (template, stage); a separate mapping row exists for each template that needs a different rect."
+          "description": "Hotspot coordinates [x, y, w, h] (percentages of the natural BD image size) for the BD-side click target in the mapping viewer. One entry per (template, stage) where the same VI terminal appears at different positions across different template BDs."
         }
       }
     }

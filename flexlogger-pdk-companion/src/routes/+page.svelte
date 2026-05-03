@@ -1,79 +1,160 @@
 <script>
+  import { base } from '$app/paths';
+  import { workspace, TEMPLATE_LABELS } from '$lib/stores/workspace.svelte.js';
+  import Xref from '$lib/components/Xref.svelte';
+
   let { data } = $props();
-  const { counts, samples } = data;
+  const { counts, walkthroughs, pitfalls, lifecycleStages, surfaces, visByCategory } = data;
+
+  const CATEGORY_LABELS = {
+    common: 'Common',
+    'channel-management': 'Channel Management',
+    'channel-creation': 'Channel Creation',
+    'plugin-param': 'Plug-in Parameters',
+    'channel-param': 'Channel Parameters',
+    data: 'Data Read / Write',
+    advanced: 'Advanced'
+  };
+
+  let visibleWalkthroughs = $derived(
+    workspace.template
+      ? walkthroughs.filter((w) => w.template === workspace.template)
+      : walkthroughs
+  );
+
+  let visiblePitfalls = $derived(
+    pitfalls.filter((p) => workspace.appliesTo({ templates: p.templates, resamplingModes: p.resamplingModes }))
+  );
 </script>
 
 <svelte:head>
-  <title>FlexLogger PDK Companion (v0.1)</title>
+  <title>FlexLogger PDK Companion</title>
 </svelte:head>
 
-<main>
-  <header>
-    <span class="badge">v0.1 — data layer proof</span>
-    <h1>FlexLogger PDK Companion</h1>
-    <p class="lede">
-      Speed-to-answer reference for an active plug-in developer. The full UI is
-      not built yet — this page exists to verify the SvelteKit static build
-      pipeline and that the JSON data layer loads from <code>$lib/data</code>.
-    </p>
-  </header>
+<section class="hero">
+  <span class="eyebrow">Companion v0.1 · spine</span>
+  <h1>FlexLogger PDK Companion</h1>
+  <p class="lede">
+    Speed-to-answer reference for an active plug-in developer.
+    {#if !workspace.isConfigured}
+      <strong>Pick a template above</strong> to filter pitfalls, walkthroughs, and mappings to the work you're actually doing.
+    {:else}
+      Filtered to <strong>{TEMPLATE_LABELS[workspace.template]}</strong>{#if workspace.resamplingMode} · {workspace.resamplingMode}{/if}.
+    {/if}
+  </p>
+  <ul class="counts">
+    <li><strong>{counts.vis}</strong> VIs</li>
+    <li><strong>{counts.surfaces}</strong> UI surfaces</li>
+    <li><strong>{counts.mappings}</strong> mappings</li>
+    <li><strong>{counts.pitfalls}</strong> pitfalls</li>
+    <li><strong>{counts.walkthroughs}</strong> walkthroughs</li>
+  </ul>
+</section>
 
-  <section class="counts">
-    <h2>Data layer record counts</h2>
-    <ul>
-      <li><strong>{counts.vis}</strong> VI{counts.vis === 1 ? '' : 's'}</li>
-      <li><strong>{counts.surfaces}</strong> UI surface{counts.surfaces === 1 ? '' : 's'}</li>
-      <li><strong>{counts.mappings}</strong> mapping{counts.mappings === 1 ? '' : 's'} (terminal &harr; UI)</li>
-      <li><strong>{counts.pitfalls}</strong> pitfall{counts.pitfalls === 1 ? '' : 's'}</li>
-      <li><strong>{counts.walkthroughs}</strong> walkthrough{counts.walkthroughs === 1 ? '' : 's'}</li>
-      <li><strong>{counts.lifecycleStages}</strong> lifecycle stage{counts.lifecycleStages === 1 ? '' : 's'}</li>
-    </ul>
-  </section>
+<section>
+  <h2 class="section-title">Plug-in lifecycle</h2>
+  <p class="section-desc">FlexLogger drives a five-stage state machine. Click any stage to see every VI, mapping, and pitfall that touches it.</p>
+  <div class="lifecycle-row">
+    {#each lifecycleStages as s (s.id)}
+      <a class="lc-card" href="{base}/lifecycle/{s.id}">
+        <span class="lc-order">{s.order}</span>
+        <strong>{s.label}</strong>
+        <code>{s.vi}</code>
+        <span class="lc-cadence">{s.cadence === 'loop' ? '↻ loop' : s.cadence === 'repeat' ? '⤺ repeat' : 'once'}</span>
+      </a>
+    {/each}
+  </div>
+</section>
 
-  <section class="chain">
-    <h2>Cross-reference chain (proof of pivot navigation)</h2>
-    <ol>
+<section>
+  <h2 class="section-title">{workspace.template ? `${TEMPLATE_LABELS[workspace.template]} walkthrough` : 'Walkthroughs'}</h2>
+  <div class="card-grid">
+    {#each visibleWalkthroughs as w (w.id)}
+      <a class="wt-card" href="{base}/walkthrough/{w.id}">
+        <span class="tpl-badge" data-tpl={w.template}>{w.template}</span>
+        <h3>{w.title}</h3>
+        {#if w.subtitle}<p>{w.subtitle}</p>{/if}
+        <span class="wt-step-count">{w.steps.length} steps</span>
+      </a>
+    {/each}
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Pitfalls{#if workspace.template} for {TEMPLATE_LABELS[workspace.template]}{/if}</h2>
+  <p class="section-desc">{visiblePitfalls.length} of {counts.pitfalls} pitfalls match your workspace.</p>
+  <ul class="pitfalls">
+    {#each visiblePitfalls as p (p.id)}
       <li>
-        VI <code>{samples.vi.id}</code> — {samples.vi.canonicalName}
-        ({samples.vi.terminals.length} terminals, {samples.vi.modes?.length ?? 0} modes)
+        <span class="sev sev-{p.severity}">{p.severity}</span>
+        <Xref type="pitfall" id={p.id} label={p.title} />
       </li>
-      <li>
-        Mapping: <code>{samples.mapping.viId}:{samples.mapping.terminalId}</code> &rarr;
-        <code>{samples.mapping.uiSurfaceId}:{samples.mapping.uiHotspotId ?? '(surface root)'}</code>
-        in <code>{samples.mapping.lifecycleStage}</code>
-        for <code>[{samples.mapping.templates.join(', ')}]</code>
-      </li>
-      <li>
-        UI surface <code>{samples.surface.id}</code> — {samples.surface.label}
-        ({samples.surface.hotspotRegions?.length ?? 0} hotspots)
-      </li>
-      <li>
-        Pitfall <code>{samples.pitfall.id}</code> ({samples.pitfall.severity}) — {samples.pitfall.title}
-      </li>
-      <li>
-        Walkthrough <code>{samples.walkthrough.id}</code> — {samples.walkthrough.title}
-        ({samples.walkthrough.steps.length} step{samples.walkthrough.steps.length === 1 ? '' : 's'})
-      </li>
-      <li>
-        Lifecycle stage <code>{samples.lifecycleStage.id}</code> — {samples.lifecycleStage.label}
-        (cadence: <code>{samples.lifecycleStage.cadence}</code>)
-      </li>
-    </ol>
-  </section>
-</main>
+    {/each}
+  </ul>
+</section>
+
+<section>
+  <h2 class="section-title">FlexLogger UI surfaces</h2>
+  <div class="surface-grid">
+    {#each surfaces as s (s.id)}
+      <a class="surface-card" href="{base}/ui/{s.id}">
+        {#if s.icon}<span class="surface-icon">{s.icon}</span>{/if}
+        <strong>{s.label}</strong>
+      </a>
+    {/each}
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">VI toolbox</h2>
+  <p class="section-desc">{counts.vis} VIs, organized by palette category.</p>
+  {#each Object.entries(visByCategory) as [cat, list] (cat)}
+    <div class="cat-group">
+      <h3 class="cat-heading">{CATEGORY_LABELS[cat] ?? cat}</h3>
+      <ul class="vi-list">
+        {#each list as v (v.id)}
+          <li><Xref type="vi" id={v.id} label={v.canonicalName} /></li>
+        {/each}
+      </ul>
+    </div>
+  {/each}
+</section>
 
 <style>
-  /* These styles are temporary. The real visual language (NI/Emerson palette,
-     DM Sans/Mono) lands once the workspace header + search palette go in. */
-  :global(html, body) { margin: 0; padding: 0; background: #0E1328; color: #ECECED; font-family: system-ui, -apple-system, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 24px; line-height: 1.55; }
-  header { margin-bottom: 32px; }
-  .badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.6px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: rgba(0, 173, 124, 0.14); color: #7CCF8B; border: 1px solid rgba(0, 173, 124, 0.3); margin-bottom: 12px; }
-  h1 { font-size: 28px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.4px; }
-  .lede { color: #9FB5A4; font-size: 14px; max-width: 60ch; }
-  h2 { font-size: 14px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: #9FB5A4; margin: 32px 0 12px; }
-  ul, ol { margin: 0; padding-left: 22px; }
-  li { margin-bottom: 6px; font-size: 14px; }
-  code { font-family: ui-monospace, monospace; font-size: 12px; background: rgba(255, 255, 255, 0.06); padding: 1px 6px; border-radius: 4px; }
-  strong { color: #7CCF8B; }
+  .hero { margin-bottom: 36px; }
+  h1 { font-size: 28px; font-weight: 700; margin: 6px 0 8px; letter-spacing: -0.4px; }
+  .lede { color: var(--text-secondary); max-width: 70ch; font-size: 14px; line-height: 1.6; }
+  ul.counts { list-style: none; padding: 0; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 24px; font-size: 12px; color: var(--text-muted); }
+  ul.counts strong { color: var(--ni-green-light); font-size: 18px; font-weight: 700; margin-right: 4px; }
+
+  .section-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.2px; }
+  .section-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+  section { margin-bottom: 36px; }
+
+  .lifecycle-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+  .lc-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); transition: all var(--transition); border-bottom-color: transparent !important; }
+  .lc-card:hover { border-color: var(--ni-green); background: var(--bg-card-hover); }
+  .lc-order { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
+  .lc-card strong { font-size: 13px; }
+  .lc-card code { font-size: 10px; color: var(--text-muted); background: transparent; padding: 0; }
+  .lc-cadence { font-size: 10px; color: var(--ni-green-light); font-family: var(--mono); }
+
+  .wt-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); transition: all var(--transition); border-bottom-color: transparent !important; }
+  .wt-card:hover { border-color: var(--ni-green); background: var(--bg-card-hover); }
+  .wt-card h3 { font-size: 15px; font-weight: 700; }
+  .wt-card p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .wt-step-count { font-family: var(--mono); font-size: 10px; color: var(--text-muted); align-self: flex-start; }
+
+  ul.pitfalls { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  ul.pitfalls li { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 13px; }
+
+  .surface-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+  .surface-card { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); transition: all var(--transition); border-bottom-color: transparent !important; font-size: 13px; }
+  .surface-card:hover { border-color: var(--ni-green); }
+  .surface-icon { font-size: 18px; }
+
+  .cat-group { margin-bottom: 18px; }
+  .cat-heading { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 8px; }
+  ul.vi-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 </style>

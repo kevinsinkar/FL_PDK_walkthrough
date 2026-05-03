@@ -1,46 +1,86 @@
 {
   "$schema": "./schemas/mapping.schema.json",
   "mappings": [
-    {
-      "viId": "create-channel-v2",
-      "terminalId": "default-channel-name",
-      "uiSurfaceId": "channel-spec",
-      "uiHotspotId": "channel-row-name-column",
-      "lifecycleStage": "initialize",
-      "templates": ["producer", "calculator", "consumer"],
-      "category": "channel-creation",
-      "note": "The Default Channel Name string becomes the initial value of the Name column for the channel row in the Channel Specification panel.",
-      "changeImpact": "Renaming after a project is saved breaks any user-saved values for this channel — plug-in code must reference Unique Channel Identifier, not Name.",
-      "bdCoordinates": {
-        "template": "producer",
-        "stage": "initialize",
-        "rect": [53, 70, 9, 8]
-      }
-    },
-    {
-      "viId": "create-channel-v2",
-      "terminalId": "mode",
-      "uiSurfaceId": "channel-spec",
-      "uiHotspotId": "channel-row",
-      "lifecycleStage": "initialize",
-      "templates": ["producer"],
-      "category": "channel-creation",
-      "note": "Setting Mode = 'Produced by Plugin' renders the channel as an outgoing-data row in the Channel Specification panel.",
-      "bdCoordinates": {
-        "template": "producer",
-        "stage": "initialize",
-        "rect": [65, 78, 14, 8]
-      }
-    },
-    {
-      "viId": "create-channel-v2",
-      "terminalId": "mode",
-      "uiSurfaceId": "setpoint-widget",
-      "uiHotspotId": "slider",
-      "lifecycleStage": "initialize",
-      "templates": ["consumer"],
-      "category": "channel-creation",
-      "note": "Setting Mode = 'Setpoint consumed by Plugin' renders the channel as a user-editable widget in the Run/Test panel rather than as a Channel Spec data row."
-    }
+    { "viId": "create-channel-v2", "terminalId": "default-channel-name", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row-name-column", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-creation", "note": "Default Channel Name becomes the initial value of the Name column for the channel row.", "changeImpact": "Renaming after a project is saved breaks user-saved values for this channel.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [53, 70, 9, 8] }, { "template": "calculator", "stage": "initialize", "rect": [64, 44, 5, 8] }, { "template": "consumer", "stage": "initialize", "rect": [56, 60, 13, 8] }] },
+    { "viId": "create-channel-v2", "terminalId": "default-channel-name", "uiSurfaceId": "setpoint-widget", "uiHotspotId": "slider", "lifecycleStage": "initialize", "templates": ["consumer"], "category": "channel-creation", "note": "For Setpoint Consumer mode, Default Channel Name also labels the setpoint widget in the Run/Test panel." },
+    { "viId": "create-channel-v2", "terminalId": "mode", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "initialize", "templates": ["producer"], "category": "channel-creation", "note": "Mode = 'Produced by Plugin' renders the channel as an outgoing-data row in the Channel Specification.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [65, 78, 14, 8] }] },
+    { "viId": "create-channel-v2", "terminalId": "mode", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "channel-creation", "note": "Mode = 'Produced by Plugin (Resampler timing)' renders a derived-time producer row that auto-adapts to input rate changes.", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [75, 65, 18, 8] }] },
+    { "viId": "create-channel-v2", "terminalId": "mode", "uiSurfaceId": "setpoint-widget", "uiHotspotId": "slider", "lifecycleStage": "initialize", "templates": ["consumer"], "category": "channel-creation", "note": "Mode = 'Setpoint consumed by Plugin' renders the channel as a user-editable widget in the Run/Test panel.", "bdCoordinates": [{ "template": "consumer", "stage": "initialize", "rect": [56, 79, 19, 8] }] },
+    { "viId": "create-channel-v2", "terminalId": "data-type", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-creation", "note": "Sets Data Type column / icon and how FlexLogger renders the channel." },
+    { "viId": "create-channel-v2", "terminalId": "display-group", "uiSurfaceId": "channel-spec", "uiHotspotId": "plugin-group-bar", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-creation", "note": "Collapsible group heading channels are filed under in the Channel Specification.", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [70, 47, 14, 8] }] },
+    { "viId": "create-channel-v2", "terminalId": "unit", "uiSurfaceId": "channel-viewer", "uiHotspotId": "yaxis-unit", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-creation", "note": "Unit appears on the Channel Viewer Y-axis label and in TDMS waveform metadata." },
+
+    { "viId": "add-channels", "terminalId": "channels", "uiSurfaceId": "channel-spec", "uiHotspotId": "plugin-group-bar", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-management", "note": "Each channel object becomes a row under the plug-in's group in the Channel Specification. Array order sets default channel order.", "changeImpact": "Call exactly once per VI. Multiple Add Channels calls cause parameter settings to silently fail to save.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [86, 47, 7, 9] }] },
+
+    { "viId": "get-valid-channels", "terminalId": "channels-out", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "process", "templates": ["producer", "calculator", "consumer"], "category": "channel-management", "note": "Returns only channels with Enabled checked in the Channel Specification.", "bdCoordinates": [{ "template": "producer", "stage": "configure-session", "rect": [11, 38, 8, 12] }, { "template": "consumer", "stage": "configure-session", "rect": [11, 36, 8, 12] }] },
+
+    { "viId": "remove-channels", "terminalId": "unique-channel-identifiers-to-delete", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "channel-management", "note": "Removes the corresponding rows from the plug-in's group in the Channel Specification." },
+
+    { "viId": "replace-producer-channels", "terminalId": "producer-channels", "uiSurfaceId": "channel-spec", "uiHotspotId": "plugin-group-bar", "lifecycleStage": "configure-session", "templates": ["producer", "calculator"], "category": "channel-management", "note": "Replaces every producer-channel row under the plug-in.", "changeImpact": "Calling unconditionally creates an infinite Cleanup -> Configure reconfiguration loop." },
+
+    { "viId": "replace-channel-group", "terminalId": "group-name", "uiSurfaceId": "channel-spec", "uiHotspotId": "plugin-group-bar", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "channel-management", "note": "Identifies which Display Group to replace." },
+    { "viId": "replace-channel-group", "terminalId": "channels", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "channel-management", "note": "Replaces every channel row under the named group." },
+
+    { "viId": "update-channels-unit", "terminalId": "unit", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "configure-session", "templates": ["producer", "calculator"], "category": "channel-management", "note": "Updates Unit column, Channel Viewer axis labels, and TDMS unit metadata without re-running Configure Session." },
+    { "viId": "update-channels-unit", "terminalId": "unit", "uiSurfaceId": "channel-viewer", "uiHotspotId": "yaxis-unit", "lifecycleStage": "configure-session", "templates": ["producer", "calculator"], "category": "channel-management", "note": "Channel Viewer axis label updates without a full Configure Session re-run." },
+
+    { "viId": "set-stream-timing", "terminalId": "start-time", "uiSurfaceId": "tdms-log", "uiHotspotId": "metadata-note", "lifecycleStage": "configure-session", "templates": ["producer"], "category": "data", "note": "t0 of the waveform stored in the TDMS log and shown on the time axis of the Channel Viewer.", "bdCoordinates": [{ "template": "producer", "stage": "configure-session", "rect": [73, 41, 7, 9] }] },
+    { "viId": "set-stream-timing", "terminalId": "dt", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "configure-session", "templates": ["producer"], "category": "data", "note": "Sample interval — visible as the rate / spacing in the Channel Viewer and TDMS waveform metadata.", "bdCoordinates": [{ "template": "producer", "stage": "configure-session", "rect": [73, 50, 7, 9] }] },
+
+    { "viId": "set-plugin-timing", "terminalId": "timing-method", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "initialize", "templates": ["producer", "consumer"], "category": "advanced", "note": "Determines when Process.vi is invoked. Visible indirectly as channel update rate.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [11, 56, 8, 8] }, { "template": "consumer", "stage": "initialize", "rect": [9, 49, 9, 9] }] },
+    { "viId": "set-plugin-timing", "terminalId": "timing-period", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "initialize", "templates": ["producer", "consumer"], "category": "advanced", "note": "Cadence of plug-in execution in milliseconds.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [11, 64, 8, 8] }] },
+
+    { "viId": "set-plugin-resampling", "terminalId": "resampling-mode", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "advanced", "note": "Affects effective sample rate of derived-time producer channels — visible as dt / time spacing on those channels.", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [18, 42, 11, 8] }] },
+    { "viId": "set-plugin-resampling", "terminalId": "resampling-rate", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "advanced", "resamplingModes": ["custom-rate"], "note": "Forced sample rate when Custom Rate is selected.", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [21, 60, 5, 8] }] },
+    { "viId": "set-plugin-resampling", "terminalId": "block-size", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "advanced", "note": "Internal — affects responsiveness/latency. Smaller block = lower latency, more frequent calls." },
+
+    { "viId": "write-data", "terminalId": "data", "uiSurfaceId": "channel-viewer", "uiHotspotId": "trace-area", "lifecycleStage": "process", "templates": ["producer", "calculator"], "category": "data", "note": "Block of samples per channel; multiple new points per trace, multiple rows in TDMS. Channel order MUST match Get Valid Channels order.", "bdCoordinates": [{ "template": "producer", "stage": "process", "rect": [70, 32, 12, 18] }, { "template": "calculator", "stage": "process", "rect": [70, 28, 16, 24] }] },
+    { "viId": "write-data", "terminalId": "auto-calculate-t0", "uiSurfaceId": "channel-viewer", "uiHotspotId": "time-axis", "lifecycleStage": "process", "templates": ["producer", "calculator"], "category": "data", "note": "TRUE = auto-align t0. FALSE = use t0 in data — requires perfectly continuous t0 values, otherwise errors out." },
+
+    { "viId": "write-data-type", "terminalId": "data-type", "uiSurfaceId": "channel-spec", "uiHotspotId": "channel-row", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Switches the channel between Wfm (DBL) / Wfm (Digital) / String. Changes which Read/Write VIs are valid." },
+
+    { "viId": "read-1d-wfm-dbl-v2", "terminalId": "unique-identifiers", "uiSurfaceId": "no-ui", "lifecycleStage": "process", "templates": ["calculator"], "category": "data", "note": "Selects which channels' data to pull from FlexLogger's stream. Output consumed by the plug-in.", "bdCoordinates": [{ "template": "calculator", "stage": "process", "rect": [16, 28, 16, 24] }] },
+
+    { "viId": "read-latest-setpoints-by-channel-identifier", "terminalId": "unique-channel-identifiers", "uiSurfaceId": "setpoint-widget", "uiHotspotId": "slider", "lifecycleStage": "process", "templates": ["consumer"], "category": "data", "note": "Reads the current values from setpoint controls in the Run/Test panel.", "bdCoordinates": [{ "template": "consumer", "stage": "process", "rect": [12, 36, 13, 18] }] },
+
+    { "viId": "plugin-write-string", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "name-field", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Label of the text-entry control in the plug-in Properties dialog. Also the unique key for the matching Read VI.", "changeImpact": "Renaming after a project is saved breaks any user-saved values for that control.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [26, 41, 11, 7] }, { "template": "consumer", "stage": "initialize", "rect": [26, 35, 11, 7] }] },
+    { "viId": "plugin-write-string", "terminalId": "value", "uiSurfaceId": "plugin-properties", "uiHotspotId": "name-field", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Default string contents pre-populated in the text field.", "bdCoordinates": [{ "template": "producer", "stage": "initialize", "rect": [24, 60, 8, 9] }] },
+
+    { "viId": "plugin-write-boolean", "terminalId": "name", "uiSurfaceId": "plugin-properties", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Label of a checkbox in the plug-in Properties dialog.", "changeImpact": "Renaming after project save breaks user-saved values." },
+
+    { "viId": "plugin-write-dbl", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "dbl-field", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Label of a numeric (double) entry field." },
+
+    { "viId": "plugin-write-i32", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "i32-field", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Label of an integer entry field." },
+
+    { "viId": "plugin-write-enum", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "enum-dropdown", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Label of a drop-down (combo box).", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [47, 64, 11, 7] }] },
+    { "viId": "plugin-write-enum", "terminalId": "possible-values", "uiSurfaceId": "plugin-properties", "uiHotspotId": "enum-dropdown", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Items displayed in the drop-down list (order preserved).", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [49, 39, 9, 11] }] },
+    { "viId": "plugin-write-enum", "terminalId": "current-value", "uiSurfaceId": "plugin-properties", "uiHotspotId": "enum-dropdown", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Item initially selected — must match an entry in Possible Values." },
+
+    { "viId": "plugin-write-single-channel", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "channel-selector", "lifecycleStage": "initialize", "templates": ["calculator", "consumer"], "category": "plugin-param", "note": "Label of a single-channel selector — user maps ONE existing FlexLogger channel into the plug-in." },
+    { "viId": "plugin-write-n-channel", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "channel-selector", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "plugin-param", "note": "Label of a multi-channel selector — user maps MULTIPLE channels.", "bdCoordinates": [{ "template": "calculator", "stage": "initialize", "rect": [32, 44, 11, 8] }] },
+    { "viId": "plugin-write-single-digital-channel", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "channel-selector", "lifecycleStage": "initialize", "templates": ["calculator", "consumer"], "category": "plugin-param", "note": "Label of a single-digital-channel selector." },
+    { "viId": "plugin-write-n-digital-channel", "terminalId": "name", "uiSurfaceId": "plugin-properties", "uiHotspotId": "channel-selector", "lifecycleStage": "initialize", "templates": ["calculator"], "category": "plugin-param", "note": "Label of a multi-digital-channel selector." },
+
+    { "viId": "plugin-write-command", "terminalId": "name", "uiSurfaceId": "plugin-header", "uiHotspotId": "command-button", "lifecycleStage": "initialize", "templates": ["command"], "category": "plugin-param", "note": "Caption of a button rendered in the Properties dialog or operator panel. Pressing it raises a notification handled in Handle Notification.vi." },
+
+    { "viId": "plugin-read-string", "terminalId": "name", "uiSurfaceId": "no-ui", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Pulls user-entered value into the plug-in. No UI effect. 'Found' indicates whether the parameter exists.", "bdCoordinates": [{ "template": "producer", "stage": "configure-session", "rect": [25, 32, 9, 8] }, { "template": "consumer", "stage": "configure-session", "rect": [25, 30, 9, 8] }, { "template": "calculator", "stage": "configure-session", "rect": [27, 30, 22, 22] }] },
+
+    { "viId": "remove-parameter", "terminalId": "name", "uiSurfaceId": "plugin-properties", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "plugin-param", "note": "Removes the corresponding control from the plug-in Properties dialog. Used to dynamically hide controls." },
+
+    { "viId": "channel-write-boolean", "terminalId": "name", "uiSurfaceId": "channel-properties", "uiHotspotId": "param-area", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Label of a checkbox in the per-channel Properties pane." },
+    { "viId": "channel-write-dbl", "terminalId": "name", "uiSurfaceId": "channel-properties", "uiHotspotId": "param-area", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Label of a numeric field in the per-channel Properties pane." },
+    { "viId": "channel-write-i32", "terminalId": "name", "uiSurfaceId": "channel-properties", "uiHotspotId": "param-area", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Label of an integer field in the per-channel Properties pane." },
+    { "viId": "channel-write-string", "terminalId": "name", "uiSurfaceId": "channel-properties", "uiHotspotId": "param-area", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Label of a string field in the per-channel Properties pane." },
+    { "viId": "channel-write-enum", "terminalId": "name", "uiSurfaceId": "channel-properties", "uiHotspotId": "param-area", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "channel-param", "note": "Label of a per-channel combo box." },
+
+    { "viId": "write-use-immediate-device-dialog", "terminalId": "use-immediate", "uiSurfaceId": "plugin-properties", "lifecycleStage": "initialize", "templates": ["producer", "calculator", "consumer"], "category": "advanced", "note": "TRUE = each control change immediately re-runs Configure Session. FALSE (default) = changes apply on OK." },
+
+    { "viId": "set-file-metadata", "terminalId": "metadata", "uiSurfaceId": "tdms-log", "uiHotspotId": "metadata-note", "lifecycleStage": "configure-session", "templates": ["producer", "calculator", "consumer"], "category": "advanced", "note": "Top-level TDMS file properties — visible in TDMS Viewer / DIAdem. Filed under a TDMS group named after the plug-in." },
+
+    { "viId": "log-event", "terminalId": "message", "uiSurfaceId": "tdms-log", "lifecycleStage": "process", "templates": ["producer", "calculator", "consumer"], "category": "advanced", "note": "Appears as an entry in the Alarms and Events channel of the TDMS log file." },
+
+    { "viId": "write-trace-log", "terminalId": "message", "uiSurfaceId": "no-ui", "lifecycleStage": "process", "templates": ["producer", "calculator", "consumer"], "category": "advanced", "note": "Appears in DebugView (Sysinternals) — NOT in FlexLogger UI. Developer-only." },
+
+    { "viId": "handle-notification", "terminalId": "notification-payload", "uiSurfaceId": "no-ui", "lifecycleStage": "process", "templates": ["command"], "category": "common", "note": "Object describing which command fired. Use Notification Payload to Timestamp etc. to extract context." }
   ]
 }

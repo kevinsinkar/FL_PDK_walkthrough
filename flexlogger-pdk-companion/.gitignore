@@ -8,3 +8,6 @@ dist
 .DS_Store
 *.log
 .vite
+
+# Asset copy is generated at build time from ../assets — don't commit duplicates.
+static/assets/

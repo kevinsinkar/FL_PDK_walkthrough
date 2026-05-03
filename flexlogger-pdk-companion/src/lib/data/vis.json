@@ -4,99 +4,515 @@
     {
       "id": "create-channel-v2",
       "canonicalName": "Create Channel_v2 VI",
-      "altNames": [
-        "Create Channel.vi",
-        "Create Producer Channel_v2",
-        "Create Setpoint Consumer Channel",
-        "Create Derived Time Producer Channel_v2"
-      ],
+      "altNames": ["Create Channel.vi", "Create Producer Channel_v2", "Create Setpoint Consumer Channel", "Create Derived Time Producer Channel_v2"],
       "category": "channel-creation",
       "iconAsset": "assets/vis/create-channel-v2-vi.png",
       "lifecycleScope": ["initialize"],
       "palettePath": "View > Functions Palette > FlexLogger",
       "modes": [
-        {
-          "id": "produced-by-plugin",
-          "label": "Produced by Plugin",
-          "description": "Plug-in generates outgoing data on a fixed cadence set by Set Plugin Timing. The default mode for hardware-acquisition producers.",
-          "templates": ["producer"]
-        },
-        {
-          "id": "produced-by-plugin-resampler-timing",
-          "label": "Produced by Plugin (Resampler timing)",
-          "description": "Plug-in generates outgoing data driven by the resampler. Output channel auto-adapts to input rate changes when Resampling Mode is Minimum or Maximum.",
-          "templates": ["calculator"]
-        },
-        {
-          "id": "setpoint-consumed-by-plugin",
-          "label": "Setpoint consumed by Plugin",
-          "description": "Channel renders as a user-editable setpoint widget in the Run/Test panel rather than as an outgoing trace.",
-          "templates": ["consumer"]
-        }
+        { "id": "produced-by-plugin", "label": "Produced by Plugin", "description": "Plug-in generates outgoing data on a fixed cadence set by Set Plugin Timing.", "templates": ["producer"] },
+        { "id": "produced-by-plugin-resampler-timing", "label": "Produced by Plugin (Resampler timing)", "description": "Output channel auto-adapts to input rate changes when Resampling Mode is Minimum or Maximum.", "templates": ["calculator"] },
+        { "id": "setpoint-consumed-by-plugin", "label": "Setpoint consumed by Plugin", "description": "Channel renders as a user-editable setpoint widget in the Run/Test panel rather than as an outgoing trace.", "templates": ["consumer"] }
       ],
       "terminals": [
-        {
-          "id": "data-type",
-          "name": "Data Type",
-          "direction": "input",
-          "uiSurfaces": ["channel-spec"],
-          "notes": "Sets Data Type column / icon and how FlexLogger renders the channel (analog graph / digital trace / string event)."
-        },
-        {
-          "id": "default-channel-name",
-          "name": "Default Channel Name",
-          "direction": "input",
-          "uiSurfaces": ["channel-spec", "setpoint-widget"],
-          "notes": "Initial value of the Name column in the Channel Specification — and, for Setpoint Consumer mode, also the label on the setpoint widget in the Run/Test panel.",
-          "changeImpact": "User can rename the channel and the displayed name updates everywhere — graphs, mappings, TDMS column headers. Plug-in code MUST reference the Unique Channel Identifier, not the Name."
-        },
-        {
-          "id": "unique-channel-identifier",
-          "name": "Unique Channel Identifier",
-          "direction": "input",
-          "uiSurfaces": ["no-ui"],
-          "notes": "Internal ID — not directly shown in FlexLogger UI. Used by Read/Write/Get VIs to address the channel.",
-          "changeImpact": "Changing this after a project is saved breaks user-mapped channel references."
-        },
-        {
-          "id": "display-group",
-          "name": "Display Group",
-          "direction": "input",
-          "uiSurfaces": ["channel-spec"],
-          "notes": "Collapsible group heading channels are filed under in the Channel Specification."
-        },
-        {
-          "id": "unit",
-          "name": "Unit",
-          "direction": "input",
-          "uiSurfaces": ["channel-spec", "channel-viewer", "tdms-log"],
-          "notes": "Unit column + Channel Viewer axis labels + TDMS waveform metadata."
-        },
-        {
-          "id": "mode",
-          "name": "Mode",
-          "direction": "input",
-          "uiSurfaces": ["channel-spec", "setpoint-widget"],
-          "notes": "Selects polymorphic instance — see modes[]. Determines whether the channel appears as a producer row, a derived-time producer row, or a setpoint widget."
-        },
-        {
-          "id": "channel-out",
-          "name": "Channel (output)",
-          "direction": "output",
-          "uiSurfaces": ["no-ui"],
-          "notes": "Channel.lvclass hand-off object — wire to Add Channels VI."
-        }
+        { "id": "data-type", "name": "Data Type", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Sets Data Type column / icon and how FlexLogger renders the channel." },
+        { "id": "default-channel-name", "name": "Default Channel Name", "direction": "input", "uiSurfaces": ["channel-spec", "setpoint-widget"], "notes": "Initial value of the Name column in the Channel Specification — and, for Setpoint Consumer mode, also the label on the setpoint widget.", "changeImpact": "User can rename the channel; the displayed name updates everywhere. Plug-in code must reference the Unique Channel Identifier, not the Name." },
+        { "id": "unique-channel-identifier", "name": "Unique Channel Identifier", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Internal ID. Used by Read/Write/Get VIs to address the channel.", "changeImpact": "Changing this after a project is saved breaks user-mapped channel references." },
+        { "id": "display-group", "name": "Display Group", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Collapsible group heading channels are filed under in the Channel Specification." },
+        { "id": "unit", "name": "Unit", "direction": "input", "uiSurfaces": ["channel-spec", "channel-viewer", "tdms-log"], "notes": "Unit column + Channel Viewer axis labels + TDMS waveform metadata." },
+        { "id": "mode", "name": "Mode", "direction": "input", "uiSurfaces": ["channel-spec", "setpoint-widget"], "notes": "Selects polymorphic instance — see modes[]." },
+        { "id": "channel-out", "name": "Channel (output)", "direction": "output", "uiSurfaces": ["no-ui"], "notes": "Channel.lvclass hand-off object — wire to Add Channels VI." }
       ],
-      "docsUrl": "https://www.ni.com/docs/en-US/bundle/flexlogger-labview-PDK-ref/page/menus/categories/flexlogger/flexloggerpdk-mnu.html",
-      "userManualSection": "Channel Creation",
-      "summary": "Polymorphic VI that defines a new FlexLogger channel. Always called from Initialize.vi. Each call returns one Channel.lvclass object that must be collected into an array and passed to **Add Channels VI** exactly once. The selected Mode determines how the channel renders: producer rows show in the Channel Spec with a live-value column; setpoint-consumer rows show as user-editable widgets in the Run/Test panel.",
-      "warnings": [
-        "Never wire individual Create Channel outputs straight into Add Channels — always collect them into a single array first."
+      "summary": "Polymorphic VI that defines a new FlexLogger channel. Always called from Initialize.vi. Each call returns one Channel.lvclass object that must be collected into an array and passed to **Add Channels VI** exactly once.",
+      "warnings": ["Never wire individual Create Channel outputs straight into Add Channels — collect them into a single array first."],
+      "tips": ["For calculator outputs that should auto-adapt to input rate changes, use **Produced by Plugin (Resampler timing)** mode.", "Channel IDs display best at <= 5 characters."],
+      "userManualSection": "Channel Creation"
+    },
+    {
+      "id": "add-channels",
+      "canonicalName": "Add Channels VI",
+      "altNames": ["Plugin:Add Channels.vi"],
+      "category": "channel-management",
+      "iconAsset": "assets/vis/add-channels-vi.png",
+      "lifecycleScope": ["initialize", "configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channels", "name": "Channels (array)", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Each element becomes a row under the plug-in's group in the Channel Specification.", "changeImpact": "Call exactly once per VI. Multiple Add Channels calls cause parameter settings to silently fail to save." }
       ],
-      "tips": [
-        "For calculator outputs that should auto-adapt to input rate changes, use **Produced by Plugin (Resampler timing)** mode rather than the plain producer mode.",
-        "Channel IDs display best at <= 5 characters (e.g. 'ai0', 'Temp')."
-      ]
+      "summary": "Registers the plug-in's channels with FlexLogger so they appear in the Channel Specification table. **Must be called exactly once.**",
+      "warnings": ["Never call Add Channels more than once in a single VI — the second call silently overwrites the first and parameter values stop saving."]
+    },
+    {
+      "id": "get-valid-channels",
+      "canonicalName": "Get Valid Channels VI",
+      "altNames": ["Plugin:Get Valid Channels.vi", "Get Valid Producer Channels VI"],
+      "category": "channel-management",
+      "iconAsset": "assets/vis/get-valid-channels-vi.png",
+      "lifecycleScope": ["configure-session", "process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channels-out", "name": "Channels (output)", "direction": "output", "uiSurfaces": ["channel-spec"], "notes": "Reflects channels with Enabled checked in the Channel Specification. Disabled channels are excluded." }
+      ],
+      "summary": "Returns only the channels currently enabled in FlexLogger. Always call at the start of `Process.vi` and only write to channels in the returned list.",
+      "tips": ["Companion: `Get Valid Producer Channels VI` for producer-only filtering."]
+    },
+    {
+      "id": "remove-channels",
+      "canonicalName": "Remove Channels VI",
+      "category": "channel-management",
+      "iconAsset": "assets/vis/advanced/remove-channels-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "unique-channel-identifiers-to-delete", "name": "Unique Channel Identifiers to Delete", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Removes the corresponding rows from the plug-in's group in the Channel Specification." }
+      ],
+      "summary": "Removes specific channels from the plug-in's group in the Channel Specification."
+    },
+    {
+      "id": "replace-producer-channels",
+      "canonicalName": "Replace Producer Channels VI",
+      "category": "channel-management",
+      "iconAsset": "assets/vis/advanced/replace-producer-channels-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "producer-channels", "name": "Producer Channels", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Replaces every producer-channel row under the plug-in.", "changeImpact": "Calling unconditionally from Configure Session/Process creates an infinite reconfiguration loop." }
+      ],
+      "summary": "Replaces all existing producer channels with a new set. Use when the user changes a 'Number of Channels' parameter and the channel list must change shape.",
+      "warnings": ["Don't call unconditionally — guard with a check that the channel list actually needs to change, or you'll trigger Cleanup -> Configure cycles."]
+    },
+    {
+      "id": "replace-channel-group",
+      "canonicalName": "Replace Channel Group VI",
+      "category": "channel-management",
+      "iconAsset": "assets/vis/advanced/replace-channel-group-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "group-name", "name": "Group Name", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Identifies which Display Group to replace." },
+        { "id": "channels", "name": "Channels", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Replaces every channel row under the named group." }
+      ],
+      "summary": "Partial-update sibling of Replace Producer Channels. Replaces channels in a single Display Group only."
+    },
+    {
+      "id": "update-channels-unit",
+      "canonicalName": "Update Channels Unit VI",
+      "category": "channel-management",
+      "iconAsset": "assets/vis/advanced/update-channels-unit-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "channels-unique-identifier", "name": "Channels Unique Identifier", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Selects affected channels by unique identifier." },
+        { "id": "unit", "name": "Unit", "direction": "input", "uiSurfaces": ["channel-spec", "channel-viewer", "tdms-log"], "notes": "Updates Unit column, Channel Viewer axis labels, and TDMS unit metadata without re-running Configure Session." }
+      ],
+      "summary": "Changes the engineering unit on existing channels mid-session without re-running Configure Session."
+    },
+    {
+      "id": "set-stream-timing",
+      "canonicalName": "Set Stream Timing VI",
+      "category": "data",
+      "iconAsset": "assets/vis/set-stream-timing-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "start-time", "name": "Start Time (t0)", "direction": "input", "uiSurfaces": ["tdms-log"], "notes": "Sets t0 of the waveform stored in the TDMS log and shown on the time axis of the Channel Viewer." },
+        { "id": "dt", "name": "dt(sec)", "direction": "input", "uiSurfaces": ["channel-viewer", "tdms-log"], "notes": "Sample interval. Visible as the rate / spacing in the Channel Viewer and TDMS waveform metadata." }
+      ],
+      "summary": "Defines waveform `dt` and `T0` for streamed channel data. Without this, waveform timestamps overlap and break visualization + logging."
+    },
+    {
+      "id": "set-plugin-timing",
+      "canonicalName": "Set Plugin Timing VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/set-plugin-timing-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "timing-method", "name": "Timing Method", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Periodic / Custom Rate / On Data Ready / Triggered (reserved). Determines when Process.vi is invoked." },
+        { "id": "timing-period", "name": "Timing Period (ms)", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Cadence of plug-in execution in milliseconds. Used by Periodic and as a timeout for On Data Ready." }
+      ],
+      "summary": "Sets when `Process.vi` runs. Use for Producers and Consumers. **Do not combine with Set Plugin Resampling** for typical calculators — they are mutually exclusive.",
+      "warnings": ["Triggered mode is documented but reserved/not supported."]
+    },
+    {
+      "id": "set-plugin-resampling",
+      "canonicalName": "Set Plugin Resampling VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/set-plugin-resampling-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "resampling-mode", "name": "Resampling Mode", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Affects effective sample rate of derived-time producer channels. Visible as dt / time spacing in the Channel Viewer and TDMS file." },
+        { "id": "resampling-rate", "name": "Resampling Rate (Hz)", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Forced sample rate when Custom Rate is selected." },
+        { "id": "block-size", "name": "Block Size (s)", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Affects responsiveness/latency. Smaller block = lower latency, more frequent calls." },
+        { "id": "drift-tolerance", "name": "Drift Tolerance (s)", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Affects memory usage and how the plug-in handles asynchronous input streams. No direct UI element." }
+      ],
+      "summary": "Triggers `Process.vi` when time-aligned input data is ready. Use for Calculators reading channel data from FlexLogger. Modes: Minimum, Maximum, Custom, Original Rate (single input only)."
+    },
+    {
+      "id": "write-data",
+      "canonicalName": "Write Data VI",
+      "altNames": ["Write 1D DBL (NChan 1Sample)", "Write 2D DBL (NChan NSamples)", "Write 1D Wfm (DBL)_v2", "Write 1D STR (NChan 1 Sample)"],
+      "category": "data",
+      "iconAsset": "assets/vis/write-data-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "modes": [
+        { "id": "1d-dbl-nchan-1sample", "label": "1D DBL (NChan, 1 Sample)", "description": "One sample per channel. New point per trace, new row in TDMS." },
+        { "id": "2d-dbl-nchan-nsamples", "label": "2D DBL (NChan, N Samples)", "description": "Block of samples per channel. Same channel-ordering rule." },
+        { "id": "1d-wfm-dbl-v2", "label": "1D Wfm (DBL)_v2", "description": "Each waveform's t0 and dt set timestamps in the Channel Viewer and TDMS." },
+        { "id": "1d-str-nchan-1sample", "label": "1D String (NChan, 1 Sample)", "description": "String sample per channel. Appears as string event in channel viewer / Alarms & Events column." },
+        { "id": "1d-wfm-digital-v2", "label": "1D Wfm (Digital)_v2", "description": "Digital waveform — appears as a digital trace in the Channel Viewer and digital channel in TDMS." }
+      ],
+      "terminals": [
+        { "id": "data", "name": "Data", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Channel order MUST match the order of valid channels returned by Get Valid Channels." },
+        { "id": "auto-calculate-t0", "name": "Auto Calculate T0", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "TRUE = auto-align t0 from previous block. FALSE = use t0 in data.", "changeImpact": "FALSE requires perfectly continuous t0 values; otherwise the VI returns an error rather than silently aligning." }
+      ],
+      "summary": "Polymorphic VI that pushes samples to FlexLogger channels. Mode determines whether you write samples, blocks, waveforms, strings, or digital traces.",
+      "warnings": ["Always check Get Valid Channels first — writing to disabled channels causes errors.", "Channel order in the Data terminal MUST match the order of channels returned by Get Valid Channels."]
+    },
+    {
+      "id": "write-data-type",
+      "canonicalName": "Write Data Type VI",
+      "category": "channel-creation",
+      "iconAsset": "assets/vis/write-data-type-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "data-type", "name": "Data Type", "direction": "input", "uiSurfaces": ["channel-spec"], "notes": "Switches the channel between Wfm (DBL) / Wfm (Digital) / String. Changes which Read/Write VIs are valid and how the channel renders." }
+      ],
+      "summary": "Sets a channel's data type. Wire to Create Channel before adding the channel."
+    },
+    {
+      "id": "read-1d-wfm-dbl-v2",
+      "canonicalName": "Read 1D Wfm (DBL)_v2 VI",
+      "altNames": ["Read 1D Wfm.vi"],
+      "category": "data",
+      "iconAsset": "assets/vis/read-1d-wfm-dbl-v2-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "unique-identifiers", "name": "Unique Identifiers (empty = all)", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Selects which channels' data to pull from FlexLogger's stream." },
+        { "id": "waveforms", "name": "Waveforms (output)", "direction": "output", "uiSurfaces": ["no-ui"], "notes": "Array of input waveforms — consumed by the plug-in." }
+      ],
+      "summary": "Reads input waveform data from FlexLogger channels mapped into the plug-in. Calculator's primary input."
+    },
+    {
+      "id": "read-1d-wfm-digital",
+      "canonicalName": "Read 1D Wfm (Digital) VI",
+      "category": "data",
+      "iconAsset": "assets/vis/read-1d-wfm-digital-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "unique-channel-identifiers", "name": "Unique Channel Identifiers", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Same selection model as the analog variant — selects digital channels to read." }
+      ],
+      "summary": "Digital twin of `Read 1D Wfm (DBL)_v2 VI`. Use when input channels are digital."
+    },
+    {
+      "id": "read-latest-setpoints-by-channel-identifier",
+      "canonicalName": "Read Latest Setpoints By Channel Identifier VI",
+      "altNames": ["Read Setpoints (DBL).vi"],
+      "category": "data",
+      "iconAsset": "assets/vis/read-latest-setpoints-by-channel-identifier-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "unique-channel-identifiers", "name": "Unique Channel Identifiers", "direction": "input", "uiSurfaces": ["setpoint-widget"], "notes": "Reads the current values from setpoint controls in the Run/Test panel." }
+      ],
+      "summary": "Returns the most recent value for each setpoint channel. Consumer's primary read."
+    },
+    {
+      "id": "read-latest-digital-setpoints-by-channel-identifier",
+      "canonicalName": "Read Latest Digital Setpoints By Channel Identifier VI",
+      "altNames": ["Read Setpoints (Digital).vi"],
+      "category": "data",
+      "iconAsset": "assets/vis/read-latest-digital-setpoints-by-channel-identifier-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "unique-channel-identifiers", "name": "Unique Channel Identifiers", "direction": "input", "uiSurfaces": ["setpoint-widget"], "notes": "Reads current digital setpoint toggle states." }
+      ],
+      "summary": "Digital twin of `Read Latest Setpoints By Channel Identifier VI`."
+    },
+    {
+      "id": "plugin-write-string",
+      "canonicalName": "Plugin Write String VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-string-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a text-entry control in the plug-in Properties dialog. Also the unique key for the matching Read VI.", "changeImpact": "Renaming after a project is saved breaks any user-saved values for that control." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Default string contents." }
+      ],
+      "summary": "Creates a labeled text-entry control in the plug-in Properties dialog."
+    },
+    {
+      "id": "plugin-write-boolean",
+      "canonicalName": "Plugin Write Boolean VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-boolean-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a checkbox in the plug-in Properties dialog.", "changeImpact": "Renaming after a project is saved breaks user-saved values." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Initial / current state of the checkbox." }
+      ],
+      "summary": "Creates a labeled checkbox in the plug-in Properties dialog."
+    },
+    {
+      "id": "plugin-write-dbl",
+      "canonicalName": "Plugin Write DBL VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-dbl-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a numeric (double) entry field." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Default numeric value shown in the field." }
+      ],
+      "summary": "Creates a labeled double-precision numeric entry field."
+    },
+    {
+      "id": "plugin-write-i32",
+      "canonicalName": "Plugin Write I32 VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-i32-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of an integer entry field." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Default integer value." }
+      ],
+      "summary": "Creates a labeled 32-bit integer entry field."
+    },
+    {
+      "id": "plugin-write-enum",
+      "canonicalName": "Plugin Write Enum VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-enum-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a drop-down (combo box)." },
+        { "id": "possible-values", "name": "Possible Values", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Items displayed in the drop-down list (order preserved)." },
+        { "id": "current-value", "name": "Current Value", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Item initially selected — must match an entry in Possible Values." }
+      ],
+      "summary": "Creates a labeled drop-down (enum) selector."
+    },
+    {
+      "id": "plugin-write-single-channel",
+      "canonicalName": "Plugin Write Single Channel VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-single-channel-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name (Unique Channel Identifier)", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a single-channel selector — user maps ONE existing FlexLogger channel into the plug-in." }
+      ],
+      "summary": "Creates a single-channel mapping selector in the plug-in Properties dialog."
+    },
+    {
+      "id": "plugin-write-n-channel",
+      "canonicalName": "Plugin Write N Channel VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-n-channel-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name (Unique Channel Identifier)", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a multi-channel selector — user maps MULTIPLE channels." }
+      ],
+      "summary": "Creates a multi-channel mapping selector — used by Calculator plug-ins to accept a list of input channels."
+    },
+    {
+      "id": "plugin-write-single-digital-channel",
+      "canonicalName": "Plugin Write Single Digital Channel VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-single-digital-channel-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name (Unique Channel Identifier)", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a single-digital-channel selector." }
+      ],
+      "summary": "Single-digital-channel variant of the channel selector."
+    },
+    {
+      "id": "plugin-write-n-digital-channel",
+      "canonicalName": "Plugin Write N Digital Channel VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-n-digital-channel-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name (Unique Channel Identifier)", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a multi-digital-channel selector." }
+      ],
+      "summary": "Multi-digital-channel variant of the channel selector."
+    },
+    {
+      "id": "plugin-write-command",
+      "canonicalName": "Plugin Write Command VI",
+      "altNames": ["Plugin Write Parameter (Command type)"],
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/write-parameter-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-header"], "notes": "Caption of a button rendered in the Properties dialog or operator panel. Pressing it raises a notification handled in Handle Notification.vi." }
+      ],
+      "summary": "Creates a clickable button (e.g. Tare, Zero, Calibrate) that fires a notification handled by `Handle Notification.vi`."
+    },
+    {
+      "id": "plugin-read-string",
+      "canonicalName": "Plugin Read String VI",
+      "altNames": ["Plugin Read Boolean", "Plugin Read DBL", "Plugin Read I32", "Plugin Read Enum", "Plugin:Read Parameter.vi"],
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/read-string-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Pulls the user-entered value into the plug-in. No UI effect." },
+        { "id": "found", "name": "Found (output)", "direction": "output", "uiSurfaces": ["no-ui"], "notes": "TRUE if the named parameter exists; use to handle the case where the user has not yet configured the control." }
+      ],
+      "summary": "Reads the current value of a plug-in-level parameter. Mirror of `Plugin Write *` — same Name acts as the key. Type-specific siblings (Read Boolean / DBL / I32 / Enum) follow the same shape."
+    },
+    {
+      "id": "remove-parameter",
+      "canonicalName": "Remove Parameter VI",
+      "category": "plugin-param",
+      "iconAsset": "assets/vis/advanced/remove-parameter-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Removes the corresponding control from the plug-in Properties dialog. Used to dynamically hide controls." }
+      ],
+      "summary": "Dynamically removes a previously-added parameter from the Properties dialog."
+    },
+    {
+      "id": "channel-write-boolean",
+      "canonicalName": "Channel Write Boolean VI",
+      "category": "channel-param",
+      "iconAsset": "assets/vis/write-boolean-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channel-in", "name": "Channel in", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Selects which Channel Specification row the parameter attaches to." },
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Label of a checkbox in the per-channel Properties pane." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Default state of the checkbox." }
+      ],
+      "summary": "Adds a per-channel checkbox to the Configuration tab of the channel Properties pane."
+    },
+    {
+      "id": "channel-write-dbl",
+      "canonicalName": "Channel Write DBL VI",
+      "category": "channel-param",
+      "iconAsset": "assets/vis/write-dbl-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channel-in", "name": "Channel in", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Target channel for this parameter." },
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Label of a numeric field in the per-channel Properties pane." },
+        { "id": "value", "name": "Value", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Default numeric value." }
+      ],
+      "summary": "Adds a per-channel double-precision numeric field."
+    },
+    {
+      "id": "channel-write-i32",
+      "canonicalName": "Channel Write I32 VI",
+      "category": "channel-param",
+      "iconAsset": "assets/vis/write-i32-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channel-in", "name": "Channel in", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Target channel for this parameter." },
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Label of an integer field in the per-channel Properties pane." }
+      ],
+      "summary": "Adds a per-channel integer entry field."
+    },
+    {
+      "id": "channel-write-string",
+      "canonicalName": "Channel Write String VI",
+      "category": "channel-param",
+      "iconAsset": "assets/vis/write-string-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channel-in", "name": "Channel in", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Target channel." },
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Label of a string field in the per-channel Properties pane." }
+      ],
+      "summary": "Adds a per-channel string entry field."
+    },
+    {
+      "id": "channel-write-enum",
+      "canonicalName": "Channel Write Enum VI",
+      "category": "channel-param",
+      "iconAsset": "assets/vis/write-enum-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "terminals": [
+        { "id": "channel-in", "name": "Channel in", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Target channel." },
+        { "id": "name", "name": "Name", "direction": "input", "uiSurfaces": ["channel-properties"], "notes": "Label of a per-channel combo box." }
+      ],
+      "summary": "Adds a per-channel drop-down (enum) selector."
+    },
+    {
+      "id": "write-use-immediate-device-dialog",
+      "canonicalName": "Write Use Immediate Device Dialog VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/write-use-immediate-device-dialog-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "use-immediate", "name": "Use Immediate Device Dialog?", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "TRUE = each control change immediately re-runs Configure Session (live updates). FALSE (default) = changes apply on OK." }
+      ],
+      "summary": "Switches the plug-in into 'live-update' mode where every Properties dialog change re-runs Configure Session immediately."
+    },
+    {
+      "id": "set-file-metadata",
+      "canonicalName": "Set File Metadata VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/set-file-metadata-vi.png",
+      "lifecycleScope": ["configure-session"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "metadata", "name": "Metadata (Name / Value array)", "direction": "input", "uiSurfaces": ["tdms-log"], "notes": "Top-level TDMS file properties — visible in TDMS Viewer / DIAdem. Filed under a TDMS group named after the plug-in display name." }
+      ],
+      "summary": "Writes name/value pairs into the TDMS file as top-level file properties."
+    },
+    {
+      "id": "log-event",
+      "canonicalName": "Log Event VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/log-event-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "message", "name": "Message", "direction": "input", "uiSurfaces": ["tdms-log"], "notes": "Appears as an entry in the Alarms and Events channel of the TDMS log file (and the Events list in FlexLogger Run Mode)." }
+      ],
+      "summary": "Writes a structured event entry into the TDMS Alarms and Events channel."
+    },
+    {
+      "id": "write-trace-log",
+      "canonicalName": "Write Trace Log VI",
+      "category": "advanced",
+      "iconAsset": "assets/vis/advanced/write-trace-log-vi.png",
+      "lifecycleScope": ["process"],
+      "palettePath": "View > Functions Palette > FlexLogger > Advanced",
+      "terminals": [
+        { "id": "message", "name": "Message", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Appears in DebugView (Microsoft Sysinternals) — NOT in FlexLogger UI. Developer-only." }
+      ],
+      "summary": "Developer-only trace log written to OS DebugView. Useful when debugging packed plug-ins where breakpoints aren't available."
+    },
+    {
+      "id": "handle-notification",
+      "canonicalName": "Handle Notification.vi (Override)",
+      "category": "common",
+      "lifecycleScope": ["process"],
+      "terminals": [
+        { "id": "notification-payload", "name": "Notification Payload", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Object describing which command fired. Use Notification Payload to Timestamp etc. to extract context." }
+      ],
+      "summary": "Override this VI in your plug-in class to handle Command-button presses (Tare, Zero, Calibrate) and Test Start/Stop notifications. Runs in a **separate thread** from Process.vi.",
+      "warnings": ["Race condition risk: NEVER mutate class private data directly from this VI. Use a Data Value Reference (DVR) to share state with Process.vi."]
     }
   ]
 }

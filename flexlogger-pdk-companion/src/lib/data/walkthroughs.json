@@ -10,35 +10,361 @@
       "accentColor": "#00AD7C",
       "steps": [
         {
+          "id": "setup",
+          "title": "Setup — Install Tools & Create Project",
+          "lifecycleStage": null,
+          "description": "Get the toolchain ready and scaffold a fresh plug-in from the Producer template.",
+          "checks": [
+            { "id": "install-labview", "text": "Install **LabVIEW** (with Application Builder Module)." },
+            { "id": "install-flexlogger", "text": "Install **FlexLogger** (verify version compatibility with the PDK)." },
+            { "id": "install-pdk", "text": "Install the **FlexLogger Plug-In Development Kit** via NI Package Manager." },
+            { "id": "verify-palette", "text": "Verify install: `View -> Functions Palette -> FlexLogger` palette appears in LabVIEW." },
+            { "id": "create-project", "text": "Create project: `File -> Create Project -> FlexLogger IO Plug-in` -> select **Produce data for FlexLogger**." },
+            { "id": "name-and-create", "text": "Name your plug-in and click **Create**." }
+          ],
+          "pitfallRefs": ["install-order-matters"],
+          "viRefs": []
+        },
+        {
           "id": "initialize",
           "title": "Initialize.vi — Declare Channels & Parameters",
           "lifecycleStage": "initialize",
           "primaryViRef": "create-channel-v2",
           "description": "In Initialize.vi you declare what the plug-in exposes to FlexLogger: configurable parameters, output channels, and the timing method. **No hardware interaction yet** — that comes in Configure Session.",
           "checks": [
-            {
-              "id": "write-parameter",
-              "text": "Call `Write Parameter VI` for each user-configurable parameter (COM port, sample rate, device address, etc.)."
-            },
-            {
-              "id": "create-channel-each",
-              "text": "Call `Create Channel_v2 VI` for each output channel — set Data Type, Default Channel Name, Unit, and Mode = **Produced by Plugin**."
-            },
-            {
-              "id": "build-channel-array",
-              "text": "Build a single array containing every channel object."
-            },
-            {
-              "id": "add-channels-once",
-              "text": "Call `Add Channels VI` **exactly once**, passing the complete array."
-            },
-            {
-              "id": "set-plugin-timing",
-              "text": "Call `Set Plugin Timing VI` — choose **Periodic** and set the desired interval (e.g. 100 ms)."
-            }
+            { "id": "write-parameter", "text": "Call `Plugin Write *` for each user-configurable parameter (COM port, sample rate, device address, etc.)." },
+            { "id": "create-channel-each", "text": "Call `Create Channel_v2 VI` for each output channel — set Data Type, Default Channel Name, Unit, and Mode = **Produced by Plugin**." },
+            { "id": "write-data-type", "text": "Call `Write Data Type VI` to set channel data type (Wfm DBL for analog, Wfm Digital for digital)." },
+            { "id": "build-channel-array", "text": "Build a single array containing every channel object." },
+            { "id": "add-channels-once", "text": "Call `Add Channels VI` **exactly once**, passing the complete array." },
+            { "id": "set-plugin-timing", "text": "Call `Set Plugin Timing VI` -> choose **Periodic** and set the desired interval (e.g. 100 ms)." }
+          ],
+          "pitfallRefs": ["add-channels-called-multiple-times", "set-timing-and-set-resampling-conflict"],
+          "viRefs": ["plugin-write-string", "create-channel-v2", "write-data-type", "add-channels", "set-plugin-timing"]
+        },
+        {
+          "id": "configure-session",
+          "title": "Configure Session.vi — Open Hardware & Read Parameters",
+          "lifecycleStage": "configure-session",
+          "primaryViRef": "set-stream-timing",
+          "description": "Open instrument sessions and capture the user's parameter settings. Cache anything Process.vi will need into class private data.",
+          "checks": [
+            { "id": "read-parameter", "text": "Call `Plugin Read *` to get current user settings (COM port, baud rate, etc.)." },
+            { "id": "open-hardware", "text": "Open your instrument/hardware session using the parameter values." },
+            { "id": "store-private-data", "text": "Store the hardware reference in your class private data (`MyPlugin.ctl`)." },
+            { "id": "set-stream-timing", "text": "Call `Set Stream Timing VI` to set `dt` (sample interval) and `T0` (start time) — prevents waveform timestamp overlap." }
+          ],
+          "pitfallRefs": ["configure-session-error-loop", "timestamp-overlap"],
+          "viRefs": ["plugin-read-string", "set-stream-timing"]
+        },
+        {
+          "id": "process",
+          "title": "Process.vi — Acquire & Send Data",
+          "lifecycleStage": "process",
+          "primaryViRef": "write-data",
+          "description": "The hot loop. Read from hardware using the cached session reference, format data as waveforms, and stream it to FlexLogger — but only to enabled channels.",
+          "checks": [
+            { "id": "get-valid-channels", "text": "Call `Get Valid Channels VI` to get the list of currently enabled channels." },
+            { "id": "read-hardware", "text": "Read data from your hardware using the stored session reference." },
+            { "id": "format-waveforms", "text": "Format the data as waveform(s) with correct `dt` and `T0`." },
+            { "id": "write-data", "text": "Call `Write Data VI` to send data to FlexLogger — **only** to channels in the Get Valid Channels list." },
+            { "id": "errors-no-dialogs", "text": "Handle errors gracefully — do **not** pop up dialog boxes from Process.vi. Errors should flow through the error cluster to the FlexLogger Errors and Warnings pane." }
+          ],
+          "pitfallRefs": ["writing-to-disabled-channels", "timestamp-overlap"],
+          "viRefs": ["get-valid-channels", "write-data"]
+        },
+        {
+          "id": "cleanup-and-build",
+          "title": "Cleanup & Build",
+          "lifecycleStage": "cleanup",
+          "description": "Close hardware sessions, then build the Packed Library that FlexLogger consumes.",
+          "checks": [
+            { "id": "cleanup-close", "text": "In `Cleanup Session.vi`: close the hardware session opened in Configure Session." },
+            { "id": "cleanup-clear-refs", "text": "Clear all references stored in class private data." },
+            { "id": "build-packed-library", "text": "Right-click the **Packed Library** build spec -> **Build**." },
+            { "id": "verify-output", "text": "Verify output: `MyPlugin.lvlibp` + `MyPlugin.xml` in the build output folder." },
+            { "id": "verify-naming", "text": "Confirm the folder name, `.lvlibp`, and `.xml` filenames **all match exactly**." }
+          ],
+          "pitfallRefs": ["file-naming-mismatch"],
+          "viRefs": []
+        },
+        {
+          "id": "test-in-flexlogger",
+          "title": "Test in FlexLogger",
+          "lifecycleStage": null,
+          "description": "Smoke-test in the simulator, then run end-to-end inside a real FlexLogger project.",
+          "checks": [
+            { "id": "open-simulator", "text": "Open `Plugin Environment Simulator.vi` (ships with the PDK) and select your `.lvclass`." },
+            { "id": "verify-simulator", "text": "Set breakpoints and probes — verify output data looks correct in the simulator." },
+            { "id": "launch-flexlogger", "text": "Launch FlexLogger -> open or create a project." },
+            { "id": "add-plugin-channel", "text": "`Add channels -> Plug-in -> Select your plug-in`." },
+            { "id": "configure-and-run", "text": "Configure parameters, start a test, and verify live data on screen." },
+            { "id": "verify-tdms", "text": "Check that data logs correctly to TDMS files." }
+          ],
+          "pitfallRefs": ["simulator-no-digital-channels", "plugin-changes-require-restart"],
+          "viRefs": []
+        }
+      ]
+    },
+    {
+      "id": "calculator",
+      "template": "calculator",
+      "title": "Perform Calculation",
+      "subtitle": "Read existing FlexLogger channels, compute a derived value, and publish a new channel back.",
+      "summary": "Walks you through building a Calculator plug-in: declare an output channel and a multi-channel selector in **Initialize.vi**, cache the user's calculation choice in **Configure Session.vi**, perform the math in **Process.vi**, and ship a packed library.",
+      "accentColor": "#1DB1DE",
+      "steps": [
+        {
+          "id": "setup",
+          "title": "Setup — Install Tools & Create Project",
+          "lifecycleStage": null,
+          "description": "Toolchain + Calculator template scaffold.",
+          "checks": [
+            { "id": "install-labview", "text": "Install **LabVIEW** (with Application Builder Module)." },
+            { "id": "install-flexlogger-pdk", "text": "Install **FlexLogger** and the **PDK** via NI Package Manager." },
+            { "id": "verify-palette", "text": "Verify: `View -> Functions Palette -> FlexLogger` palette appears." },
+            { "id": "create-project", "text": "Create project: `File -> Create Project -> FlexLogger IO Plug-in` -> select **Perform calculation**." },
+            { "id": "name-and-create", "text": "Name your plug-in and click **Create**." }
+          ],
+          "pitfallRefs": ["install-order-matters"],
+          "viRefs": []
+        },
+        {
+          "id": "initialize",
+          "title": "Initialize.vi — Declare Output & Resampling",
+          "lifecycleStage": "initialize",
+          "primaryViRef": "set-plugin-resampling",
+          "description": "Declare the multi-channel input selector, the calculation-mode parameter, the derived-time output channel, and the resampling configuration. Skip Set Plugin Timing.",
+          "checks": [
+            { "id": "write-parameter", "text": "Call `Plugin Write *` to create config parameters (e.g. calculation mode, thresholds)." },
+            { "id": "write-n-channel", "text": "Call `Plugin Write N Channel VI` to create the multi-channel selector that maps inputs into the plug-in." },
+            { "id": "create-output-channel", "text": "Call `Create Channel_v2 VI` for output channel(s) with Mode = **Produced by Plugin (Resampler timing)**." },
+            { "id": "add-channels-once", "text": "Build array of all channels -> call `Add Channels VI` **exactly once**." },
+            { "id": "set-resampling", "text": "Call `Set Plugin Resampling VI` -> choose mode (**Minimum**, **Maximum**, **Custom Rate**, or **Original Rate**)." },
+            { "id": "tune-resampling-knobs", "text": "Set **Drift Tolerance** (history retained for time alignment) and **Block Size** (minimum overlap before Process runs) — and **Resampling Rate** if using Custom Rate." }
+          ],
+          "pitfallRefs": ["add-channels-called-multiple-times", "calculator-using-set-timing-instead-of-resampling", "set-timing-and-set-resampling-conflict", "resampling-mode-affects-output-rate"],
+          "viRefs": ["plugin-write-enum", "plugin-write-n-channel", "create-channel-v2", "add-channels", "set-plugin-resampling"]
+        },
+        {
+          "id": "configure-session",
+          "title": "Configure Session.vi — Cache Calculation Settings",
+          "lifecycleStage": "configure-session",
+          "description": "Pull the user's calculation parameters into class private data so Process.vi can read them on every iteration without hitting the parameter store.",
+          "checks": [
+            { "id": "read-parameter", "text": "Call `Plugin Read *` to get current user settings (calculation mode, threshold, etc.)." },
+            { "id": "store-config", "text": "Store calculation configuration in class private data." },
+            { "id": "init-accumulators", "text": "Initialize any stateful accumulators or counters (e.g. cycle count, running average)." }
+          ],
+          "pitfallRefs": [],
+          "viRefs": ["plugin-read-string"]
+        },
+        {
+          "id": "process",
+          "title": "Process.vi — Read, Calculate, Write",
+          "lifecycleStage": "process",
+          "primaryViRef": "read-1d-wfm-dbl-v2",
+          "description": "Read input waveforms, run the calculation, and publish the result as a derived-time waveform.",
+          "checks": [
+            { "id": "get-valid-channels", "text": "Call `Get Valid Channels VI` to check which channels are enabled." },
+            { "id": "read-input-wfms", "text": "Call `Read 1D Wfm (DBL)_v2 VI` to get input data from mapped channels." },
+            { "id": "perform-calculation", "text": "Perform your calculation (FFT, strain, RMS, cycle count, etc.)." },
+            { "id": "format-output-wfm", "text": "Format the result as a waveform with matching `dt`." },
+            { "id": "write-data", "text": "Call `Write Data VI` to send the computed result to your output channel(s)." }
+          ],
+          "pitfallRefs": ["writing-to-disabled-channels", "resampling-mode-affects-output-rate"],
+          "viRefs": ["get-valid-channels", "read-1d-wfm-dbl-v2", "write-data"]
+        },
+        {
+          "id": "cleanup-and-build",
+          "title": "Cleanup & Build",
+          "lifecycleStage": "cleanup",
+          "description": "Clear stateful accumulators, build the Packed Library, bump the XML `<Version>`.",
+          "checks": [
+            { "id": "cleanup-state", "text": "In `Cleanup Session.vi`: clear any stateful data or accumulators." },
+            { "id": "build-packed-library", "text": "Right-click **Packed Library** build spec -> **Build**." },
+            { "id": "verify-naming", "text": "Verify folder name, `.lvlibp`, and `.xml` filenames **all match exactly**." },
+            { "id": "bump-xml-version", "text": "Update the `<Version>` tag in your XML file." }
+          ],
+          "pitfallRefs": ["file-naming-mismatch"],
+          "viRefs": []
+        },
+        {
+          "id": "test",
+          "title": "Test & Validate",
+          "lifecycleStage": null,
+          "description": "Smoke-test against known inputs, then validate end-to-end inside FlexLogger.",
+          "checks": [
+            { "id": "test-simulator", "text": "Test in `Plugin Environment Simulator.vi` with known input values." },
+            { "id": "verify-output", "text": "Verify output matches expected calculation results." },
+            { "id": "deploy-and-map", "text": "Deploy to FlexLogger -> map input channels -> run a test." },
+            { "id": "compare-to-manual", "text": "Compare plug-in output against a manual calculation on the same data." },
+            { "id": "verify-tdms", "text": "Verify data logs correctly to TDMS." }
+          ],
+          "pitfallRefs": ["simulator-no-digital-channels", "plugin-changes-require-restart"],
+          "viRefs": []
+        }
+      ]
+    },
+    {
+      "id": "consumer",
+      "template": "consumer",
+      "title": "Consume Setpoint Data",
+      "subtitle": "Take user-entered setpoints from FlexLogger and push them to an external output device.",
+      "summary": "Walks you through building a Consumer plug-in: declare setpoint channels in **Initialize.vi**, open the output device in **Configure Session.vi**, read the latest setpoints and send them in **Process.vi**, return hardware to a safe state in **Cleanup Session.vi**.",
+      "accentColor": "#E35B39",
+      "steps": [
+        {
+          "id": "setup",
+          "title": "Setup — Install Tools & Create Project",
+          "lifecycleStage": null,
+          "description": "Toolchain + Consumer template scaffold.",
+          "checks": [
+            { "id": "install-everything", "text": "Install **LabVIEW**, **FlexLogger**, and the **PDK** (in that order)." },
+            { "id": "verify-palette", "text": "Verify: `View -> Functions Palette -> FlexLogger` palette appears." },
+            { "id": "create-project", "text": "Create project: `File -> Create Project -> FlexLogger IO Plug-in` -> select **Consume setpoint data**." },
+            { "id": "name-and-create", "text": "Name your plug-in and click **Create**." }
+          ],
+          "pitfallRefs": ["install-order-matters"],
+          "viRefs": []
+        },
+        {
+          "id": "initialize",
+          "title": "Initialize.vi — Declare Setpoint Channels",
+          "lifecycleStage": "initialize",
+          "primaryViRef": "create-channel-v2",
+          "description": "Declare hardware-config parameters and one setpoint-consumer channel per output. Each channel renders as a user-editable widget in FlexLogger's Run/Test panel.",
+          "checks": [
+            { "id": "write-parameter", "text": "Call `Plugin Write *` for hardware config (e.g. VISA resource, output range)." },
+            { "id": "create-setpoint-channel", "text": "Call `Create Channel_v2 VI` with Mode = **Setpoint consumed by Plugin**." },
+            { "id": "add-channels-once", "text": "Build array of all channels -> call `Add Channels VI` **exactly once**." },
+            { "id": "set-plugin-timing", "text": "Call `Set Plugin Timing VI` -> choose **Periodic** or **On Data Ready**." }
           ],
           "pitfallRefs": ["add-channels-called-multiple-times"],
-          "viRefs": ["create-channel-v2"]
+          "viRefs": ["plugin-write-string", "create-channel-v2", "add-channels", "set-plugin-timing"]
+        },
+        {
+          "id": "configure-session",
+          "title": "Configure Session.vi — Open Output Hardware",
+          "lifecycleStage": "configure-session",
+          "description": "Open the output device session and cache it for Process.vi.",
+          "checks": [
+            { "id": "read-parameter", "text": "Call `Plugin Read *` to get the user's hardware config." },
+            { "id": "open-output-device", "text": "Open the output device session (VISA, IVI, etc.) using those parameters." },
+            { "id": "store-handle", "text": "Store the device handle in class private data." }
+          ],
+          "pitfallRefs": ["configure-session-error-loop"],
+          "viRefs": ["plugin-read-string"]
+        },
+        {
+          "id": "process",
+          "title": "Process.vi — Read Setpoints, Drive Hardware",
+          "lifecycleStage": "process",
+          "primaryViRef": "read-latest-setpoints-by-channel-identifier",
+          "description": "Each iteration: read the latest setpoint from each channel and push it to the corresponding output on the device.",
+          "checks": [
+            { "id": "read-setpoints", "text": "Call `Read Latest Setpoints By Channel Identifier VI` to fetch the current setpoint values." },
+            { "id": "send-to-hardware", "text": "Send each setpoint value to the corresponding output on your device using the cached handle." },
+            { "id": "errors-no-dialogs", "text": "Handle errors via the error cluster — never pop dialogs from Process.vi." }
+          ],
+          "pitfallRefs": [],
+          "viRefs": ["read-latest-setpoints-by-channel-identifier"]
+        },
+        {
+          "id": "cleanup-and-build",
+          "title": "Cleanup & Build",
+          "lifecycleStage": "cleanup",
+          "description": "Return outputs to a safe state, close the device, then build.",
+          "checks": [
+            { "id": "set-safe-output", "text": "In `Cleanup Session.vi`: drive each output to a safe value (e.g. 0 V) before closing." },
+            { "id": "close-device", "text": "Close the device session opened in Configure Session." },
+            { "id": "build-packed-library", "text": "Right-click **Packed Library** build spec -> **Build**." },
+            { "id": "verify-naming", "text": "Verify folder name, `.lvlibp`, and `.xml` filenames **all match exactly**." }
+          ],
+          "pitfallRefs": ["file-naming-mismatch"],
+          "viRefs": []
+        },
+        {
+          "id": "test",
+          "title": "Test & Validate",
+          "lifecycleStage": null,
+          "description": "Verify that setpoint values reach hardware correctly and that shutdown is safe.",
+          "checks": [
+            { "id": "test-simulator", "text": "Test in `Plugin Environment Simulator.vi` — enter setpoint values and verify hardware responds." },
+            { "id": "deploy-and-configure", "text": "Deploy to FlexLogger -> add the plug-in -> configure parameters." },
+            { "id": "live-test", "text": "Enter setpoint values during a live test and measure hardware output." },
+            { "id": "edge-cases", "text": "Test edge cases: zero, max range, rapid value changes." },
+            { "id": "safe-shutdown", "text": "Verify safe shutdown: stop the test and confirm hardware returns to safe state." }
+          ],
+          "pitfallRefs": ["simulator-no-digital-channels", "plugin-changes-require-restart"],
+          "viRefs": []
+        }
+      ]
+    },
+    {
+      "id": "command",
+      "template": "command",
+      "title": "Command Button (Add-On)",
+      "subtitle": "Add a Tare / Zero / Calibrate button to an existing plug-in.",
+      "summary": "Commands aren't a standalone template — they're an add-on. Start from a working Producer / Calculator / Consumer, register a Command parameter, and override `Handle Notification.vi` to handle the press.",
+      "accentColor": "#1DB1DE",
+      "steps": [
+        {
+          "id": "prerequisites",
+          "title": "Prerequisites",
+          "lifecycleStage": null,
+          "description": "Commands sit on top of an existing plug-in. You need a working Producer / Calculator / Consumer first.",
+          "checks": [
+            { "id": "have-existing-plugin", "text": "You have a working plug-in built from one of the three base templates." },
+            { "id": "lifecycle-vis-functional", "text": "Your plug-in's `Initialize.vi`, `Configure Session.vi`, and `Process.vi` are functional." },
+            { "id": "know-action", "text": "You understand what action the command button should trigger (tare, zero, calibrate, etc.)." }
+          ],
+          "pitfallRefs": ["commands-are-not-a-template"],
+          "viRefs": []
+        },
+        {
+          "id": "register-command",
+          "title": "Initialize.vi — Register the Command",
+          "lifecycleStage": "initialize",
+          "primaryViRef": "plugin-write-command",
+          "description": "Add a Command parameter to your existing Initialize.vi. This creates a button in the FlexLogger UI.",
+          "checks": [
+            { "id": "write-command-parameter", "text": "Call `Plugin Write Command VI` (or `Plugin Write Parameter` with data type **Command**)." },
+            { "id": "name-the-command", "text": "Set the parameter name to describe the action (e.g. 'Tare', 'Zero Scale', 'Calibrate')." },
+            { "id": "verify-button-renders", "text": "Verify: the command parameter appears as a clickable button in FlexLogger's plug-in config panel." }
+          ],
+          "pitfallRefs": [],
+          "viRefs": ["plugin-write-command"]
+        },
+        {
+          "id": "handle-notification",
+          "title": "Handle Notification.vi — Implement the Action",
+          "lifecycleStage": "process",
+          "primaryViRef": "handle-notification",
+          "description": "Override `Handle Notification.vi` to respond when the user clicks the command button. **Runs asynchronously in its own thread** — DVR-only state sharing with Process.vi.",
+          "checks": [
+            { "id": "override-handle", "text": "Override `Handle Notification.vi` in your plug-in class." },
+            { "id": "switch-on-command", "text": "Check the notification type to identify which command was triggered." },
+            { "id": "implement-action", "text": "Implement the action (tare scale, reset counter, trigger calibration, etc.)." },
+            { "id": "use-dvr", "text": "Use a **Data Value Reference (DVR)** to share state with Process.vi — never access class private data directly." }
+          ],
+          "pitfallRefs": ["handle-notification-race-condition"],
+          "viRefs": ["handle-notification"]
+        },
+        {
+          "id": "build-and-test",
+          "title": "Build & Test",
+          "lifecycleStage": null,
+          "description": "Rebuild with the command added; verify the button works end-to-end.",
+          "checks": [
+            { "id": "rebuild", "text": "Rebuild the **Packed Library**." },
+            { "id": "verify-naming", "text": "Verify file naming still matches (folder, `.lvlibp`, `.xml`)." },
+            { "id": "deploy-and-confirm-button", "text": "Deploy to FlexLogger and confirm the command button appears in the config panel." },
+            { "id": "click-during-test", "text": "Click the button during a live test and verify the action executes correctly." },
+            { "id": "process-still-runs", "text": "Verify Process.vi continues running normally while the command executes." }
+          ],
+          "pitfallRefs": ["file-naming-mismatch", "plugin-changes-require-restart"],
+          "viRefs": []
         }
       ]
     }

@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Speed-to-answer companion app for FlexLogger PDK plug-in development.",
   "scripts": {
+    "copy-assets": "node scripts/copy-assets.mjs",
+    "predev": "node scripts/copy-assets.mjs",
+    "prebuild": "node scripts/copy-assets.mjs",
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview"

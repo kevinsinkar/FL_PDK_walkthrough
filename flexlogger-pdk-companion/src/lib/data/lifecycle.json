@@ -16,6 +16,69 @@
       ],
       "loopsBackTo": null,
       "exitsForwardTo": "configure-session"
+    },
+    {
+      "id": "configure-session",
+      "label": "Configure Session",
+      "vi": "Configure Session.vi",
+      "cadence": "repeat",
+      "order": 2,
+      "summary": "Runs every time the user changes a setting (while the test is stopped), plus once on initial setup. Open hardware connections, read parameter values, and set stream timing (`dt`, `T0`) here. Store hardware references in your class private data.",
+      "tips": [
+        {
+          "severity": "warning",
+          "text": "Hardware-open errors here can trigger Cleanup -> Configure cycles that retry the failed setup. Override the default error handling so the plug-in waits for the user to change a setting instead of looping."
+        }
+      ],
+      "loopsBackTo": null,
+      "exitsForwardTo": "process"
+    },
+    {
+      "id": "process",
+      "label": "Process",
+      "vi": "Process.vi",
+      "cadence": "loop",
+      "order": 3,
+      "summary": "The main loop. FlexLogger calls this VI repeatedly at the configured timing rate. Read from hardware, perform calculations, and write data here. **No `while` loop required** — FlexLogger handles the looping.",
+      "tips": [
+        {
+          "severity": "info",
+          "text": "Always call `Get Valid Channels` before writing. Disabled channels still exist in the array but must not receive data."
+        },
+        {
+          "severity": "warning",
+          "text": "Do not pop up dialogs from `Process.vi` — errors should surface via the error cluster, which routes to the FlexLogger Errors and Warnings pane."
+        }
+      ],
+      "loopsBackTo": "process",
+      "exitsForwardTo": "cleanup"
+    },
+    {
+      "id": "cleanup",
+      "label": "Cleanup Session",
+      "vi": "Cleanup Session.vi",
+      "cadence": "repeat",
+      "order": 4,
+      "summary": "Runs when the user makes a configuration change AND once before Finalize on plug-in removal. Mirror of Configure Session: close hardware, release every resource opened in Configure Session.",
+      "tips": [
+        {
+          "severity": "info",
+          "text": "On config change, Cleanup loops back up to Configure Session — Finalize is skipped. Finalize is reached only when the plug-in is removed from the project."
+        }
+      ],
+      "loopsBackTo": "configure-session",
+      "exitsForwardTo": "finalize"
+    },
+    {
+      "id": "finalize",
+      "label": "Finalize",
+      "vi": "Finalize.vi",
+      "cadence": "once",
+      "order": 5,
+      "summary": "Runs **once** when the plug-in is removed from the project or the project closes. Reached only via the removal branch from Cleanup Session. Cleans up anything created in Initialize. Usually empty.",
+      "tips": [],
+      "loopsBackTo": null,
+      "exitsForwardTo": null
     }
   ]
 }

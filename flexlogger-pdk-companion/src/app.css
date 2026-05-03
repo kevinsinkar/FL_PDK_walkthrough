@@ -1,0 +1,205 @@
+/* ================================================================
+   FlexLogger PDK Companion — global styles
+   Palette + typography lifted from legacy/index.html `:root` so the
+   companion app reads visually as a sibling of the original guide.
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* NI / Emerson palette */
+  --ni-green: #00AD7C;
+  --ni-green-dark: #00573D;
+  --ni-green-light: #7CCF8B;
+  --ni-darkgreen-deep: #003325;
+  --lv-yellow: #F5D400;
+  --calc-blue: #004B8D;
+  --calc-blue-light: #1DB1DE;
+  --lv-orange: #E35B39;
+  --lv-orange-light: #F0826A;
+  --consumer-orange: #E35B39;
+  --success-green: #00AD7C;
+  --cmd-purple: #004B8D;
+  --cmd-purple-light: #1DB1DE;
+
+  /* Surface tones (dark UI, matches legacy aesthetic) */
+  --dark-blue: #1B2552;
+  --bg-dark: #0E1328;
+  --bg-surface: #131A36;
+  --bg-card: #182044;
+  --bg-card-hover: #1E2850;
+  --bg-elevated: #222F58;
+  --text-primary: #ECECED;
+  --text-secondary: #9FB5A4;
+  --text-muted: #637568;
+  --border-subtle: #253060;
+  --border-focus: #1DB1DE;
+
+  /* Type */
+  --mono: 'DM Mono', 'Consolas', ui-monospace, monospace;
+  --sans: 'DM Sans', -apple-system, system-ui, sans-serif;
+
+  /* Geometry */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.2);
+  --shadow-elevated: 0 4px 24px rgba(0, 0, 0, 0.5);
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Severity colors (used by pitfall callouts) */
+  --severity-critical: var(--lv-orange);
+  --severity-warning: var(--lv-yellow);
+  --severity-info: var(--calc-blue-light);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: var(--sans);
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+a {
+  color: var(--calc-blue-light);
+  text-decoration: none;
+  border-bottom: 1px dashed transparent;
+  transition: border-color var(--transition);
+}
+a:hover { border-bottom-color: var(--calc-blue-light); }
+a:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+code, pre, kbd {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+}
+
+kbd {
+  border: 1px solid var(--border-subtle);
+  font-size: 11px;
+  padding: 1px 6px;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.4);
+}
+
+button {
+  font-family: var(--sans);
+  cursor: pointer;
+}
+
+/* Utility: tight section heading (used everywhere) */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Utility: severity badges */
+.sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.sev-critical { background: rgba(227, 91, 57, 0.15); color: var(--severity-critical); border: 1px solid rgba(227, 91, 57, 0.3); }
+.sev-warning  { background: rgba(245, 212, 0, 0.12);  color: var(--severity-warning);  border: 1px solid rgba(245, 212, 0, 0.25); }
+.sev-info     { background: rgba(0, 75, 141, 0.18);   color: var(--severity-info);     border: 1px solid rgba(0, 75, 141, 0.35); }
+
+/* Utility: template badges */
+.tpl-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+}
+.tpl-badge[data-tpl="producer"]   { background: rgba(0, 173, 124, 0.15); color: var(--ni-green-light); }
+.tpl-badge[data-tpl="calculator"] { background: rgba(0, 75, 141, 0.18);  color: var(--calc-blue-light); }
+.tpl-badge[data-tpl="consumer"]   { background: rgba(227, 91, 57, 0.15); color: var(--lv-orange-light); }
+.tpl-badge[data-tpl="command"]    { background: rgba(29, 177, 222, 0.18); color: var(--calc-blue-light); }
+
+/* Layout shell */
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.app-main {
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 28px 32px 64px;
+}
+
+/* Cards (used throughout pivot view) */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  transition: border-color var(--transition);
+}
+.card:hover { border-color: var(--text-muted); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+/* Cross-reference chip — clickable inline link to a related entity */
+.xref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none !important;
+}
+.xref:hover { background: rgba(0, 173, 124, 0.1); border-color: var(--ni-green); color: var(--ni-green-light); }
+
+/* Skip-link (a11y) */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--ni-green);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  z-index: 1000;
+  transition: top var(--transition);
+}
+.skip-link:focus { top: 16px; }
