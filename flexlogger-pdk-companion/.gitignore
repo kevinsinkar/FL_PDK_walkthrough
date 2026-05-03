@@ -1,0 +1,10 @@
+node_modules
+.svelte-kit
+.env
+.env.*
+!.env.example
+build
+dist
+.DS_Store
+*.log
+.vite
