@@ -1,0 +1,102 @@
+{
+  "$schema": "./schemas/vi.schema.json",
+  "vis": [
+    {
+      "id": "create-channel-v2",
+      "canonicalName": "Create Channel_v2 VI",
+      "altNames": [
+        "Create Channel.vi",
+        "Create Producer Channel_v2",
+        "Create Setpoint Consumer Channel",
+        "Create Derived Time Producer Channel_v2"
+      ],
+      "category": "channel-creation",
+      "iconAsset": "assets/vis/create-channel-v2-vi.png",
+      "lifecycleScope": ["initialize"],
+      "palettePath": "View > Functions Palette > FlexLogger",
+      "modes": [
+        {
+          "id": "produced-by-plugin",
+          "label": "Produced by Plugin",
+          "description": "Plug-in generates outgoing data on a fixed cadence set by Set Plugin Timing. The default mode for hardware-acquisition producers.",
+          "templates": ["producer"]
+        },
+        {
+          "id": "produced-by-plugin-resampler-timing",
+          "label": "Produced by Plugin (Resampler timing)",
+          "description": "Plug-in generates outgoing data driven by the resampler. Output channel auto-adapts to input rate changes when Resampling Mode is Minimum or Maximum.",
+          "templates": ["calculator"]
+        },
+        {
+          "id": "setpoint-consumed-by-plugin",
+          "label": "Setpoint consumed by Plugin",
+          "description": "Channel renders as a user-editable setpoint widget in the Run/Test panel rather than as an outgoing trace.",
+          "templates": ["consumer"]
+        }
+      ],
+      "terminals": [
+        {
+          "id": "data-type",
+          "name": "Data Type",
+          "direction": "input",
+          "uiSurfaces": ["channel-spec"],
+          "notes": "Sets Data Type column / icon and how FlexLogger renders the channel (analog graph / digital trace / string event)."
+        },
+        {
+          "id": "default-channel-name",
+          "name": "Default Channel Name",
+          "direction": "input",
+          "uiSurfaces": ["channel-spec", "setpoint-widget"],
+          "notes": "Initial value of the Name column in the Channel Specification — and, for Setpoint Consumer mode, also the label on the setpoint widget in the Run/Test panel.",
+          "changeImpact": "User can rename the channel and the displayed name updates everywhere — graphs, mappings, TDMS column headers. Plug-in code MUST reference the Unique Channel Identifier, not the Name."
+        },
+        {
+          "id": "unique-channel-identifier",
+          "name": "Unique Channel Identifier",
+          "direction": "input",
+          "uiSurfaces": ["no-ui"],
+          "notes": "Internal ID — not directly shown in FlexLogger UI. Used by Read/Write/Get VIs to address the channel.",
+          "changeImpact": "Changing this after a project is saved breaks user-mapped channel references."
+        },
+        {
+          "id": "display-group",
+          "name": "Display Group",
+          "direction": "input",
+          "uiSurfaces": ["channel-spec"],
+          "notes": "Collapsible group heading channels are filed under in the Channel Specification."
+        },
+        {
+          "id": "unit",
+          "name": "Unit",
+          "direction": "input",
+          "uiSurfaces": ["channel-spec", "channel-viewer", "tdms-log"],
+          "notes": "Unit column + Channel Viewer axis labels + TDMS waveform metadata."
+        },
+        {
+          "id": "mode",
+          "name": "Mode",
+          "direction": "input",
+          "uiSurfaces": ["channel-spec", "setpoint-widget"],
+          "notes": "Selects polymorphic instance — see modes[]. Determines whether the channel appears as a producer row, a derived-time producer row, or a setpoint widget."
+        },
+        {
+          "id": "channel-out",
+          "name": "Channel (output)",
+          "direction": "output",
+          "uiSurfaces": ["no-ui"],
+          "notes": "Channel.lvclass hand-off object — wire to Add Channels VI."
+        }
+      ],
+      "docsUrl": "https://www.ni.com/docs/en-US/bundle/flexlogger-labview-PDK-ref/page/menus/categories/flexlogger/flexloggerpdk-mnu.html",
+      "userManualSection": "Channel Creation",
+      "summary": "Polymorphic VI that defines a new FlexLogger channel. Always called from Initialize.vi. Each call returns one Channel.lvclass object that must be collected into an array and passed to **Add Channels VI** exactly once. The selected Mode determines how the channel renders: producer rows show in the Channel Spec with a live-value column; setpoint-consumer rows show as user-editable widgets in the Run/Test panel.",
+      "warnings": [
+        "Never wire individual Create Channel outputs straight into Add Channels — always collect them into a single array first."
+      ],
+      "tips": [
+        "For calculator outputs that should auto-adapt to input rate changes, use **Produced by Plugin (Resampler timing)** mode rather than the plain producer mode.",
+        "Channel IDs display best at <= 5 characters (e.g. 'ai0', 'Temp')."
+      ]
+    }
+  ]
+}

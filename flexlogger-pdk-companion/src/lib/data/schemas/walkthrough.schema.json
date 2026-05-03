@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/walkthrough.schema.json",
+  "title": "Walkthroughs file",
+  "description": "Step-by-step build paths, one per template. Each step references VIs and pitfalls by ID rather than embedding the prose, so changes to a VI description or a pitfall fix only have to be edited in one place.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "walkthroughs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "walkthroughs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/walkthrough" }
+    }
+  },
+  "$defs": {
+    "walkthrough": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "template", "title", "steps"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable kebab-case slug. Usually matches the template key (producer / calculator / consumer / command)."
+        },
+        "template": {
+          "type": "string",
+          "enum": ["producer", "calculator", "consumer", "command"]
+        },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "summary": {
+          "type": "string",
+          "description": "One paragraph describing what the developer will have built when the walkthrough is complete. Markdown."
+        },
+        "accentColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{3,8}$",
+          "description": "CSS hex color. Used for progress dots, badges, and step accents in the walkthrough overlay."
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/step" }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "checks"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable kebab-case slug, unique within the walkthrough. Used for /walkthrough/[walkthroughId]/[stepId] deep links."
+        },
+        "title": { "type": "string" },
+        "lifecycleStage": {
+          "type": ["string", "null"],
+          "enum": ["initialize", "configure-session", "process", "cleanup", "finalize", null],
+          "description": "Lifecycle stage this step targets, when applicable. Steps like 'Prerequisites' and 'Build & Test' have no lifecycle stage — set null."
+        },
+        "primaryViRef": {
+          "type": "string",
+          "description": "Optional VI ID flagged as the headline VI for this step. Drives the badge in the step header."
+        },
+        "description": {
+          "type": "string",
+          "description": "Markdown. One paragraph explaining what this step accomplishes."
+        },
+        "checks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$",
+                "description": "Stable slug — used as the localStorage key for the persisted check state."
+              },
+              "text": {
+                "type": "string",
+                "description": "Markdown checklist item. Inline `code`, **bold**, *italic* allowed."
+              },
+              "optional": { "type": "boolean", "default": false }
+            }
+          }
+        },
+        "pitfallRefs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IDs of pitfalls.json records relevant at this step. Renders as inline pitfall callouts."
+        },
+        "viRefs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IDs of vis.json records used in this step. Renders as a 'VIs used here' strip."
+        }
+      }
+    }
+  }
+}

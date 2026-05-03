@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/pitfall.schema.json",
+  "title": "Pitfalls file",
+  "description": "Common mistakes and gotchas. Pitfalls are first-class entities with stable IDs — walkthrough steps reference them by ID rather than embedding the prose, so a fix only has to be edited in one place. Workspace context (template + resampling + channel count) drives filtering.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "pitfalls"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "pitfalls": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/pitfall" }
+    }
+  },
+  "$defs": {
+    "pitfall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "severity", "title", "body", "templates", "lifecycleStages"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable kebab-case slug. Used as the URL segment in /pitfall/[slug]."
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "warning", "info"],
+          "description": "critical = silent failure or data loss. warning = degraded behavior. info = good-to-know."
+        },
+        "title": { "type": "string" },
+        "body": {
+          "type": "string",
+          "description": "Markdown — the explanation of what goes wrong and why."
+        },
+        "fix": {
+          "type": "string",
+          "description": "Markdown — the recommended remediation."
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["producer", "calculator", "consumer", "command"]
+          },
+          "minItems": 1,
+          "description": "Templates this pitfall applies to. Drives workspace-context filtering — the dev only sees pitfalls relevant to their current template."
+        },
+        "resamplingModes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["minimum", "maximum", "custom-rate", "original-rate", "n-a"]
+          }
+        },
+        "lifecycleStages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+          },
+          "minItems": 1,
+          "description": "Stages where this pitfall manifests."
+        },
+        "relatedTo": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/relation" },
+          "description": "Cross-references for the pivot view."
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "userManualPage": { "type": "integer", "minimum": 1 },
+            "apiReferenceUrl": { "type": "string", "format": "uri" },
+            "originatedIn": {
+              "type": "string",
+              "enum": ["user-manual", "api-reference", "ni-rd-team", "legacy-guide"]
+            }
+          },
+          "description": "Citation. Source-of-truth precedence: user-manual > api-reference > legacy-guide. ni-rd-team marks tribal knowledge that needs verifying against current PDK versions."
+        }
+      }
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["vi", "ui-surface", "pitfall", "walkthrough", "walkthrough-step", "lifecycle-stage"]
+        },
+        "id": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "$schema": "./schemas/walkthrough.schema.json",
+  "walkthroughs": [
+    {
+      "id": "producer",
+      "template": "producer",
+      "title": "Produce Data for FlexLogger",
+      "subtitle": "Build a plug-in that pushes hardware-acquired data into FlexLogger as one or more channels.",
+      "summary": "Walks you through building a Producer plug-in: declare channels in **Initialize.vi**, open hardware in **Configure Session.vi**, push samples in **Process.vi**, close cleanly in **Cleanup Session.vi**, and ship a Packed Library that FlexLogger will load.",
+      "accentColor": "#00AD7C",
+      "steps": [
+        {
+          "id": "initialize",
+          "title": "Initialize.vi — Declare Channels & Parameters",
+          "lifecycleStage": "initialize",
+          "primaryViRef": "create-channel-v2",
+          "description": "In Initialize.vi you declare what the plug-in exposes to FlexLogger: configurable parameters, output channels, and the timing method. **No hardware interaction yet** — that comes in Configure Session.",
+          "checks": [
+            {
+              "id": "write-parameter",
+              "text": "Call `Write Parameter VI` for each user-configurable parameter (COM port, sample rate, device address, etc.)."
+            },
+            {
+              "id": "create-channel-each",
+              "text": "Call `Create Channel_v2 VI` for each output channel — set Data Type, Default Channel Name, Unit, and Mode = **Produced by Plugin**."
+            },
+            {
+              "id": "build-channel-array",
+              "text": "Build a single array containing every channel object."
+            },
+            {
+              "id": "add-channels-once",
+              "text": "Call `Add Channels VI` **exactly once**, passing the complete array."
+            },
+            {
+              "id": "set-plugin-timing",
+              "text": "Call `Set Plugin Timing VI` — choose **Periodic** and set the desired interval (e.g. 100 ms)."
+            }
+          ],
+          "pitfallRefs": ["add-channels-called-multiple-times"],
+          "viRefs": ["create-channel-v2"]
+        }
+      ]
+    }
+  ]
+}

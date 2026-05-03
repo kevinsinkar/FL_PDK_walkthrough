@@ -1,0 +1,46 @@
+{
+  "$schema": "./schemas/mapping.schema.json",
+  "mappings": [
+    {
+      "viId": "create-channel-v2",
+      "terminalId": "default-channel-name",
+      "uiSurfaceId": "channel-spec",
+      "uiHotspotId": "channel-row-name-column",
+      "lifecycleStage": "initialize",
+      "templates": ["producer", "calculator", "consumer"],
+      "category": "channel-creation",
+      "note": "The Default Channel Name string becomes the initial value of the Name column for the channel row in the Channel Specification panel.",
+      "changeImpact": "Renaming after a project is saved breaks any user-saved values for this channel — plug-in code must reference Unique Channel Identifier, not Name.",
+      "bdCoordinates": {
+        "template": "producer",
+        "stage": "initialize",
+        "rect": [53, 70, 9, 8]
+      }
+    },
+    {
+      "viId": "create-channel-v2",
+      "terminalId": "mode",
+      "uiSurfaceId": "channel-spec",
+      "uiHotspotId": "channel-row",
+      "lifecycleStage": "initialize",
+      "templates": ["producer"],
+      "category": "channel-creation",
+      "note": "Setting Mode = 'Produced by Plugin' renders the channel as an outgoing-data row in the Channel Specification panel.",
+      "bdCoordinates": {
+        "template": "producer",
+        "stage": "initialize",
+        "rect": [65, 78, 14, 8]
+      }
+    },
+    {
+      "viId": "create-channel-v2",
+      "terminalId": "mode",
+      "uiSurfaceId": "setpoint-widget",
+      "uiHotspotId": "slider",
+      "lifecycleStage": "initialize",
+      "templates": ["consumer"],
+      "category": "channel-creation",
+      "note": "Setting Mode = 'Setpoint consumed by Plugin' renders the channel as a user-editable widget in the Run/Test panel rather than as a Channel Spec data row."
+    }
+  ]
+}

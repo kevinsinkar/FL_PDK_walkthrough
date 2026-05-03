@@ -1,0 +1,21 @@
+{
+  "$schema": "./schemas/lifecycle.schema.json",
+  "stages": [
+    {
+      "id": "initialize",
+      "label": "Initialize",
+      "vi": "Initialize.vi",
+      "cadence": "once",
+      "order": 1,
+      "summary": "Runs **once** when the plug-in is added to a FlexLogger project. Declare parameters, channels, and the timing method here. **No hardware interaction** — opening sessions, reading values, etc. all happen in Configure Session.",
+      "tips": [
+        {
+          "severity": "danger",
+          "text": "Choose one: `Set Plugin Timing` or `Set Plugin Resampling` — typically not both. Calculators that read input waveforms should use resampling."
+        }
+      ],
+      "loopsBackTo": null,
+      "exitsForwardTo": "configure-session"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/lifecycle.schema.json",
+  "title": "Lifecycle stages file",
+  "description": "The five FlexLogger plug-in lifecycle stages. Small and stable. Each stage gets a /lifecycle/[stage] route showing the description, cadence, default VI, and every VI/mapping/pitfall whose lifecycleScope includes the stage.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "stages"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "stages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/stage" }
+    }
+  },
+  "$defs": {
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "vi", "cadence", "order"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+        },
+        "label": { "type": "string" },
+        "vi": {
+          "type": "string",
+          "description": "Filename of the LabVIEW VI that implements this stage in a generated plug-in project (e.g. 'Initialize.vi')."
+        },
+        "cadence": {
+          "type": "string",
+          "enum": ["once", "repeat", "loop"],
+          "description": "once = runs exactly once per plug-in lifetime. repeat = runs every config change. loop = continuous (Process)."
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "1..5, used to lay the stages out in the lifecycle viewer."
+        },
+        "summary": {
+          "type": "string",
+          "description": "Markdown. What runs here, what doesn't, and why."
+        },
+        "tips": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["severity", "text"],
+            "properties": {
+              "severity": { "type": "string", "enum": ["info", "warning", "danger"] },
+              "text": { "type": "string" }
+            }
+          }
+        },
+        "loopsBackTo": {
+          "type": ["string", "null"],
+          "enum": ["initialize", "configure-session", "process", "cleanup", "finalize", null],
+          "description": "Set on stages that loop. Cleanup loops back to Configure Session on config changes; Process loops back to itself."
+        },
+        "exitsForwardTo": {
+          "type": ["string", "null"],
+          "enum": ["initialize", "configure-session", "process", "cleanup", "finalize", null],
+          "description": "Stage to advance to in the non-loop case. Cleanup exits forward to Finalize only when the plug-in is being removed."
+        }
+      }
+    }
+  }
+}

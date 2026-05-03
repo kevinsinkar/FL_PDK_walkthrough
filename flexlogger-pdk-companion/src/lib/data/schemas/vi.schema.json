@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/vi.schema.json",
+  "title": "VIs file",
+  "description": "Authoritative metadata for every PDK VI. The companion app derives /vi/[slug] pages from this file. Source-of-truth precedence: User Manual PDF > NI API Reference URL > legacy/index.html. Where the API Reference name differs from the legacy guide or the docx, the API Reference name wins and the legacy name moves to altNames.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "vis"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "vis": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/vi" }
+    }
+  },
+  "$defs": {
+    "vi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "canonicalName", "category", "lifecycleScope", "terminals"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable kebab-case slug. Used as the URL segment in /vi/[slug] and as the foreign key in mappings.json. Never reuse or rename."
+        },
+        "canonicalName": {
+          "type": "string",
+          "description": "Name as it appears in the NI Plug-In Development API Reference. Trailing 'VI' included where the reference includes it."
+        },
+        "altNames": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Other names this VI is known by (legacy guide, docx, palette tooltip). Indexed for search."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "common",
+            "channel-management",
+            "channel-creation",
+            "plugin-param",
+            "channel-param",
+            "data",
+            "advanced"
+          ],
+          "description": "Category as used in the legacy cheatsheet. Drives grouping in toolbox view and search facets."
+        },
+        "iconAsset": {
+          "type": "string",
+          "description": "Relative POSIX path under static/assets/. Example: 'assets/vis/create-channel-v2-vi.png'."
+        },
+        "lifecycleScope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lifecycleStage" },
+          "minItems": 1,
+          "description": "Lifecycle stages where this VI is intended to be called. A VI may be valid in more than one stage."
+        },
+        "modes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "label": { "type": "string" },
+              "description": { "type": "string" },
+              "templates": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/template" }
+              }
+            }
+          },
+          "description": "Polymorphic VI instances or wiring modes. Example: Create Channel_v2 has modes 'producer', 'setpoint-consumer', 'derived-time-producer'."
+        },
+        "terminals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "name", "direction"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "name": { "type": "string" },
+              "direction": { "type": "string", "enum": ["input", "output"] },
+              "uiSurfaces": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Denormalized list of ui-surface IDs this terminal can affect. Authoritative source is mappings.json; this field is for fast lookup."
+              },
+              "notes": { "type": "string" },
+              "changeImpact": {
+                "type": "string",
+                "description": "Effect of changing this terminal's value after the plug-in has been deployed. Surfaces in pivot view as a yellow callout."
+              }
+            }
+          }
+        },
+        "docsUrl": { "type": "string", "format": "uri" },
+        "userManualSection": {
+          "type": "string",
+          "description": "Free-text citation into FlexLogger_Plug-In_Development_Kit_Manual.pdf (e.g. 'Channel Creation, p.34')."
+        },
+        "palettePath": {
+          "type": "string",
+          "description": "Where the VI lives in the LabVIEW Functions Palette (e.g. 'View > Functions Palette > FlexLogger > Advanced')."
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-paragraph plain-text description for the /vi/[slug] page. Markdown allowed."
+        },
+        "warnings": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Inline gotchas surfaced in the toolbox card and pivot view."
+        },
+        "tips": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "template": {
+      "type": "string",
+      "enum": ["producer", "calculator", "consumer", "command"],
+      "description": "Canonical template key. Normalized from legacy keys 'produce' (producer), 'calculate' (calculator), 'consume' (consumer), 'command' (command)."
+    },
+    "lifecycleStage": {
+      "type": "string",
+      "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "./schemas/pitfall.schema.json",
+  "pitfalls": [
+    {
+      "id": "add-channels-called-multiple-times",
+      "severity": "critical",
+      "title": "Calling Add Channels more than once in the same VI",
+      "body": "If `Add Channels VI` runs more than once inside a single Initialize.vi (or Configure Session.vi), the second call silently overwrites the first. The most common symptom is **plug-in parameter values failing to save** — the user changes a setting in the Properties dialog, hits OK, and the change is lost on the next Configure cycle.",
+      "fix": "Build a single array containing every channel the plug-in needs, then call `Add Channels VI` exactly once with that array.",
+      "templates": ["producer", "calculator", "consumer"],
+      "lifecycleStages": ["initialize", "configure-session"],
+      "relatedTo": [
+        { "type": "vi", "id": "create-channel-v2" },
+        { "type": "lifecycle-stage", "id": "initialize" },
+        { "type": "walkthrough-step", "id": "producer/initialize" }
+      ],
+      "source": {
+        "originatedIn": "ni-rd-team"
+      }
+    }
+  ]
+}

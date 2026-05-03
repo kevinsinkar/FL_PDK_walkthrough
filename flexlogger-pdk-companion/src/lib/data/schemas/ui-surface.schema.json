@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/ui-surface.schema.json",
+  "title": "UI Surfaces file",
+  "description": "Catalog of FlexLogger UI surfaces (panels, dialogs, widgets) that PDK VI terminals can affect. Each surface has a stable ID used as a foreign key in mappings.json and as the slug in /ui/[slug] routes. Hotspot regions are nested here so the mapping viewer can render them on top of the screenshot.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "surfaces"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "surfaces": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/surface" }
+    }
+  },
+  "$defs": {
+    "surface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "visible"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Stable kebab-case slug. Special sentinel 'no-ui' represents internal terminals (class wires, error clusters) with no operator-visible widget."
+        },
+        "label": { "type": "string" },
+        "icon": {
+          "type": "string",
+          "description": "Single-emoji or short symbol shown in surface lists. Optional."
+        },
+        "where": {
+          "type": "string",
+          "description": "Plain-language description of where the surface appears in FlexLogger."
+        },
+        "visible": {
+          "type": "boolean",
+          "description": "False for internal-only surfaces (e.g. 'no-ui'). The mapping viewer renders invisible surfaces with a dashed/muted style."
+        },
+        "screenshotAsset": {
+          "type": "string",
+          "description": "Relative POSIX path to the canonical screenshot. Filenames may contain spaces — components must URL-encode."
+        },
+        "imageSource": {
+          "type": "string",
+          "enum": ["live", "manual"],
+          "description": "'live' = captured against a real FlexLogger session in this repo. 'manual' = scraped from the NI online User Manual; lower-fidelity fallback."
+        },
+        "caption": { "type": "string" },
+        "hotspotRegions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rect", "label"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "rect": {
+                "type": "array",
+                "items": { "type": "number", "minimum": 0, "maximum": 100 },
+                "minItems": 4,
+                "maxItems": 4,
+                "description": "[x, y, w, h] expressed as percentages of the screenshot's natural size, so the hotspot scales correctly at any rendered width."
+              },
+              "label": { "type": "string" },
+              "fedBy": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*:[a-z0-9][a-z0-9-]*$"
+                },
+                "description": "Composite refs of form 'viId:terminalId' that drive this hotspot. Authoritative source is mappings.json; duplicated here for fast click-to-pivot lookup."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

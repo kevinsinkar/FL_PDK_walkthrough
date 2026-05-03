@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://flexlogger-pdk-companion/schemas/mapping.schema.json",
+  "title": "Mappings file",
+  "description": "Denormalized cross-reference table joining VI terminals to FlexLogger UI surfaces. One row per (viId, terminalId, uiSurfaceId, lifecycleStage, template-context). The pivot view queries this table directly — no client-side joins required.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "mappings"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "mappings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/mapping" }
+    }
+  },
+  "$defs": {
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["viId", "terminalId", "uiSurfaceId", "lifecycleStage", "templates"],
+      "properties": {
+        "viId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "terminalId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "uiSurfaceId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "uiHotspotId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Optional. When set, points at a specific hotspotRegion inside the surface."
+        },
+        "lifecycleStage": {
+          "type": "string",
+          "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+        },
+        "templates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["producer", "calculator", "consumer", "command"]
+          },
+          "minItems": 1,
+          "description": "Template contexts where this mapping applies. Drives workspace-context filtering. Use all four when the mapping is template-agnostic."
+        },
+        "resamplingModes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["minimum", "maximum", "custom-rate", "original-rate", "n-a"]
+          },
+          "description": "Optional further filter for calculator-context mappings. 'n-a' means resampling does not apply."
+        },
+        "channelCounts": {
+          "type": "string",
+          "description": "Optional channel-count constraint (e.g. 'single-input', 'multi-input'). Free text for now; promote to enum once the pattern stabilizes."
+        },
+        "note": { "type": "string" },
+        "changeImpact": {
+          "type": "string",
+          "description": "Effect of changing this terminal's value on saved projects. Surfaces in pivot view as a yellow callout."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "common",
+            "channel-management",
+            "channel-creation",
+            "plugin-param",
+            "channel-param",
+            "data",
+            "advanced"
+          ],
+          "description": "Mirrors vis.json category for fast cheatsheet filtering."
+        },
+        "bdCoordinates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["template", "stage", "rect"],
+          "properties": {
+            "template": {
+              "type": "string",
+              "enum": ["producer", "calculator", "consumer", "command"]
+            },
+            "stage": {
+              "type": "string",
+              "enum": ["initialize", "configure-session", "process", "cleanup", "finalize"]
+            },
+            "rect": {
+              "type": "array",
+              "items": { "type": "number", "minimum": 0, "maximum": 100 },
+              "minItems": 4,
+              "maxItems": 4
+            }
+          },
+          "description": "Optional. Hotspot coordinates [x, y, w, h] (percentages of the natural BD image size) for the BD-side click target in the mapping viewer. Only one entry per (template, stage); a separate mapping row exists for each template that needs a different rect."
+        }
+      }
+    }
+  }
+}
