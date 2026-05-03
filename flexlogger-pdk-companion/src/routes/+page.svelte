@@ -67,6 +67,18 @@
 </section>
 
 <section>
+  <h2 class="section-title">Block Diagram &harr; FlexLogger UI</h2>
+  <p class="section-desc">Click any terminal in a real LabVIEW block diagram to see the FlexLogger UI surface it controls — and vice versa.</p>
+  <div class="bd-row">
+    <a class="bd-tile" data-tpl={workspace.template === 'command' ? 'producer' : (workspace.template ?? 'producer')} href="{base}/mapping/{workspace.template === 'command' ? 'producer' : (workspace.template ?? 'producer')}/initialize">
+      <span class="bd-tile-icon">📋 → 🖥️</span>
+      <strong>Open the BD &harr; UI viewer</strong>
+      <span class="bd-tile-sub">{workspace.template ? `Filtered to ${TEMPLATE_LABELS[workspace.template]} · Initialize` : 'Producer · Initialize (default)'}</span>
+    </a>
+  </div>
+</section>
+
+<section>
   <h2 class="section-title">{workspace.template ? `${TEMPLATE_LABELS[workspace.template]} walkthrough` : 'Walkthroughs'}</h2>
   <div class="card-grid">
     {#each visibleWalkthroughs as w (w.id)}
@@ -133,6 +145,13 @@
   section { margin-bottom: 36px; }
 
   .lifecycle-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+
+  .bd-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .bd-tile { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px; background: linear-gradient(135deg, rgba(0, 173, 124, 0.08), rgba(0, 75, 141, 0.06)); border: 1px solid var(--border-subtle); border-radius: var(--radius); transition: all var(--transition); border-bottom-color: transparent !important; }
+  .bd-tile:hover { border-color: var(--ni-green); background: linear-gradient(135deg, rgba(0, 173, 124, 0.15), rgba(0, 75, 141, 0.1)); }
+  .bd-tile-icon { font-size: 18px; letter-spacing: 4px; }
+  .bd-tile strong { font-size: 15px; }
+  .bd-tile-sub { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
   .lc-card { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); transition: all var(--transition); border-bottom-color: transparent !important; }
   .lc-card:hover { border-color: var(--ni-green); background: var(--bg-card-hover); }
   .lc-order { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
