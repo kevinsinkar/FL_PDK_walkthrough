@@ -1,5 +1,7 @@
 <script>
+  import { base } from '$app/paths';
   import Xref from '$lib/components/Xref.svelte';
+  import ViIcon from '$lib/components/ViIcon.svelte';
 
   let { data } = $props();
   const { walkthrough, steps } = data;
@@ -68,7 +70,10 @@
         <div class="vi-strip">
           <span class="eyebrow">VIs used here:</span>
           {#each s.viRecords as v (v.id)}
-            <Xref type="vi" id={v.id} label={v.canonicalName} />
+            <a class="vi-strip-chip" href="{base}/vi/{v.id}" title={v.canonicalName}>
+              <ViIcon {v} size="sm" />
+              <span class="vi-strip-name">{v.canonicalName.replace(/\s+VI$/, '')}</span>
+            </a>
           {/each}
         </div>
       {/if}
@@ -106,7 +111,22 @@
   .callout.sev-warning { border-left: 3px solid var(--severity-warning); }
   .callout.sev-info { border-left: 3px solid var(--severity-info); }
 
-  .vi-strip { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: rgba(0, 173, 124, 0.04); border: 1px dashed rgba(0, 173, 124, 0.2); border-radius: var(--radius-sm); }
+  .vi-strip { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 10px 14px; background: rgba(0, 173, 124, 0.04); border: 1px dashed rgba(0, 173, 124, 0.2); border-radius: var(--radius-sm); }
   .vi-strip .eyebrow { margin-right: 4px; }
+  .vi-strip-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px 3px 4px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border-subtle) !important;
+    transition: all var(--transition);
+  }
+  .vi-strip-chip:hover { border-color: var(--ni-green); color: var(--text-primary); }
+  .vi-strip-name { font-family: var(--mono); }
   .dim { color: var(--text-muted); }
 </style>

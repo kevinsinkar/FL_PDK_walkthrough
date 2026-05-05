@@ -2,6 +2,7 @@
   import { base } from '$app/paths';
   import { workspace, TEMPLATE_LABELS } from '$lib/stores/workspace.svelte.js';
   import Xref from '$lib/components/Xref.svelte';
+  import ViCard from '$lib/components/ViCard.svelte';
 
   let { data } = $props();
   const { counts, walkthroughs, pitfalls, lifecycleStages, surfaces, visByCategory } = data;
@@ -119,15 +120,21 @@
 
 <section>
   <h2 class="section-title">VI toolbox</h2>
-  <p class="section-desc">{counts.vis} VIs, organized by palette category.</p>
+  <p class="section-desc">
+    {counts.vis} VIs from <code>View &rarr; Functions Palette &rarr; FlexLogger</code>, grouped by palette category.
+    Icons are the actual LabVIEW palette glyphs — click any tile to open the VI's spec sheet.
+  </p>
   {#each Object.entries(visByCategory) as [cat, list] (cat)}
     <div class="cat-group">
-      <h3 class="cat-heading">{CATEGORY_LABELS[cat] ?? cat}</h3>
-      <ul class="vi-list">
+      <h3 class="cat-heading">
+        <span class="cat-name">{CATEGORY_LABELS[cat] ?? cat}</span>
+        <span class="cat-count">{list.length}</span>
+      </h3>
+      <div class="vi-grid">
         {#each list as v (v.id)}
-          <li><Xref type="vi" id={v.id} label={v.canonicalName} /></li>
+          <ViCard vi={v} />
         {/each}
-      </ul>
+      </div>
     </div>
   {/each}
 </section>
@@ -173,7 +180,33 @@
   .surface-card:hover { border-color: var(--ni-green); }
   .surface-icon { font-size: 18px; }
 
-  .cat-group { margin-bottom: 18px; }
-  .cat-heading { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); margin-bottom: 8px; }
-  ul.vi-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .cat-group { margin-bottom: 22px; }
+  .cat-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .cat-name { color: var(--text-secondary); }
+  .cat-count {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 100px;
+    background: rgba(0, 173, 124, 0.1);
+    color: var(--ni-green-light);
+  }
+
+  .vi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
 </style>

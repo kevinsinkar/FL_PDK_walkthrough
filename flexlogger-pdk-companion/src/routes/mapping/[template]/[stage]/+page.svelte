@@ -1,6 +1,7 @@
 <script>
   import { base } from '$app/paths';
   import Xref from '$lib/components/Xref.svelte';
+  import ViIcon from '$lib/components/ViIcon.svelte';
 
   let { data } = $props();
   const { template, stage, bdImage, bdMappings, visibleSurfaces, stageOptions, templates } = data;
@@ -168,7 +169,10 @@
 <!-- Active-terminal info card -->
 {#if activeMapping}
   <aside class="info-panel" role="status" aria-live="polite">
-    <div class="info-vi">{activeMapping.vi?.canonicalName ?? activeMapping.viId}</div>
+    <div class="info-vi-row">
+      {#if activeMapping.vi}<ViIcon vi={activeMapping.vi} size="md" />{/if}
+      <div class="info-vi">{activeMapping.vi?.canonicalName ?? activeMapping.viId}</div>
+    </div>
     <div class="info-term">Terminal: <code>{activeMapping.terminalId}</code></div>
     <div class="info-meta">
       <Xref type="lifecycle-stage" id={activeMapping.lifecycleStage} />
@@ -346,7 +350,8 @@
     border: 1px solid var(--ni-green);
     border-radius: var(--radius);
   }
-  .info-vi { font-family: var(--mono); font-size: 12px; color: var(--ni-green-light); margin-bottom: 4px; }
+  .info-vi-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .info-vi { font-family: var(--mono); font-size: 13px; color: var(--ni-green-light); }
   .info-term { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
   .info-term code { font-size: 13px; background: rgba(0, 0, 0, 0.3); padding: 2px 8px; }
   .info-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }

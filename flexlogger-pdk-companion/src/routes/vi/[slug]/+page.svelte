@@ -1,5 +1,6 @@
 <script>
   import Xref from '$lib/components/Xref.svelte';
+  import ViIcon from '$lib/components/ViIcon.svelte';
 
   let { data } = $props();
   const { vi, viMappings, relatedPitfalls, usedInWalkthroughs, lifecycleScopeRecords } = data;
@@ -12,7 +13,10 @@
 <article>
   <header class="vi-header">
     <span class="eyebrow">VI · {vi.category.replace('-', ' ')}</span>
-    <h1>{vi.canonicalName}</h1>
+    <div class="vi-title-row">
+      <ViIcon {vi} size="lg" />
+      <h1>{vi.canonicalName}</h1>
+    </div>
     {#if vi.altNames?.length}
       <p class="alt-names">
         Also known as: {#each vi.altNames as a, i (a)}<code>{a}</code>{#if i < vi.altNames.length - 1}, {/if}{/each}
@@ -164,7 +168,8 @@
 <style>
   article { max-width: 880px; }
   .vi-header { margin-bottom: 24px; }
-  h1 { font-size: 26px; font-weight: 700; margin: 6px 0 8px; letter-spacing: -0.4px; }
+  .vi-title-row { display: flex; align-items: center; gap: 16px; margin: 6px 0 8px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.4px; }
   .alt-names { color: var(--text-muted); font-size: 12px; margin-bottom: 8px; }
   .alt-names code { background: rgba(255,255,255,0.04); }
   .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
