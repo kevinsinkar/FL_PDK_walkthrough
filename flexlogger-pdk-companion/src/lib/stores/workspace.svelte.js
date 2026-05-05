@@ -3,7 +3,7 @@ import { browser } from '$app/environment';
 const STORAGE_KEY = 'flexlogger-pdk-companion:workspace:v1';
 
 const DEFAULTS = {
-  template: null, // null | 'producer' | 'calculator' | 'consumer' | 'command'
+  template: null, // null | 'producer' | 'calculation' | 'consumer' | 'command'
   resamplingMode: null, // null | 'minimum' | 'maximum' | 'custom-rate' | 'original-rate'
   inputChannels: null, // null | integer
   outputChannels: null // null | integer
@@ -87,12 +87,12 @@ class WorkspaceStore {
 
 export const workspace = new WorkspaceStore();
 
-export const TEMPLATES = ['producer', 'calculator', 'consumer', 'command'];
+export const TEMPLATES = ['producer', 'calculation', 'consumer', 'command'];
 export const RESAMPLING_MODES = ['minimum', 'maximum', 'custom-rate', 'original-rate'];
 
 export const TEMPLATE_LABELS = {
   producer: 'Producer',
-  calculator: 'Calculator',
+  calculation: 'Calculation',
   consumer: 'Consumer',
   command: 'Command'
 };

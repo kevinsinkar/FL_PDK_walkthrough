@@ -11,7 +11,7 @@
       "tips": [
         {
           "severity": "danger",
-          "text": "Choose one: `Set Plugin Timing` or `Set Plugin Resampling` — typically not both. Calculators that read input waveforms should use resampling."
+          "text": "Choose one: `Set Plugin Timing` or `Set Plugin Resampling` — typically not both. Calculation plug-ins that read input waveforms should use resampling."
         }
       ],
       "loopsBackTo": null,

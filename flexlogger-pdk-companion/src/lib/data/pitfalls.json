@@ -7,7 +7,7 @@
       "title": "Calling Add Channels more than once in the same VI",
       "body": "If `Add Channels VI` runs more than once inside a single Initialize.vi (or Configure Session.vi), the second call silently overwrites the first. The most common symptom is **plug-in parameter values failing to save** — the user changes a setting in the Properties dialog, hits OK, and the change is lost on the next Configure cycle.",
       "fix": "Build a single array containing every channel the plug-in needs, then call `Add Channels VI` exactly once with that array.",
-      "templates": ["producer", "calculator", "consumer"],
+      "templates": ["producer", "calculation", "consumer"],
       "lifecycleStages": ["initialize", "configure-session"],
       "relatedTo": [
         { "type": "vi", "id": "create-channel-v2" },
@@ -22,7 +22,7 @@
       "title": "Folder, .lvlibp, and .xml filenames must all match",
       "body": "FlexLogger silently skips plug-ins where the folder name, the `.lvlibp` filename, and the `.xml` filename don't all match. **No error is shown** — the plug-in just doesn't appear under `Add channels -> Plug-in`.",
       "fix": "After every build, verify all three names match. Two distinct failure modes to check: (1) **name mismatch** — plug-in just won't appear; (2) **XML parse failure** — FlexLogger writes an `Error.txt` file inside the plug-in folder describing the parse problem (per PDF page 52). Check there first if the XML is suspect.",
-      "templates": ["producer", "calculator", "consumer", "command"],
+      "templates": ["producer", "calculation", "consumer", "command"],
       "lifecycleStages": ["initialize"],
       "relatedTo": [{ "type": "lifecycle-stage", "id": "initialize" }],
       "source": { "originatedIn": "user-manual", "userManualPage": 22 }
@@ -33,7 +33,7 @@
       "title": "Configure Session errors can trigger Cleanup -> Configure retry cycles",
       "body": "When a plug-in encounters an error during Configure Session (e.g. hardware not present), FlexLogger's default error handling can trigger Cleanup -> Configure cycles that retry the failed setup. If the underlying issue persists, this manifests as repeated reconfiguration attempts.",
       "fix": "Override the error handling so that, on Configure errors, the plug-in stops trying to reconfigure and waits for the user to change a setting. **This guidance comes from the PDK API Reference**, not the User Manual — verify the exact VI name and modes against your installed PDK version.",
-      "templates": ["producer", "calculator", "consumer"],
+      "templates": ["producer", "calculation", "consumer"],
       "lifecycleStages": ["configure-session"],
       "relatedTo": [{ "type": "lifecycle-stage", "id": "configure-session" }],
       "source": { "originatedIn": "api-reference" }
@@ -44,7 +44,7 @@
       "title": "Tools must be installed in order: LabVIEW -> FlexLogger -> PDK",
       "body": "The PDK installer requires both LabVIEW (with Application Builder Module) AND FlexLogger to be present before it can register the FlexLogger function palette. Installing out of order leads to a missing palette and no clear error.",
       "fix": "Install LabVIEW (with Application Builder Module) -> FlexLogger -> FlexLogger Plug-In Development Kit (via NI Package Manager), in that exact sequence. Verify with `View -> Functions Palette -> FlexLogger`.",
-      "templates": ["producer", "calculator", "consumer", "command"],
+      "templates": ["producer", "calculation", "consumer", "command"],
       "lifecycleStages": ["initialize"],
       "relatedTo": [],
       "source": { "originatedIn": "user-manual" }
@@ -54,8 +54,8 @@
       "severity": "warning",
       "title": "Don't combine Set Plugin Timing and Set Plugin Resampling",
       "body": "These VIs are typically mutually exclusive. Using both causes unpredictable Process.vi execution timing.",
-      "fix": "Producers / Consumers -> use `Set Plugin Timing` (Periodic / Immediate / On Data Ready). Calculators that read input waveforms -> use `Set Plugin Resampling`. The documented exception is when plug-in timing is independent of input data — only then may both be used.",
-      "templates": ["producer", "calculator", "consumer"],
+      "fix": "Producers / Consumers -> use `Set Plugin Timing` (Periodic / Immediate / On Data Ready). Calculation plug-ins that read input waveforms -> use `Set Plugin Resampling`. The documented exception is when plug-in timing is independent of input data — only then may both be used.",
+      "templates": ["producer", "calculation", "consumer"],
       "lifecycleStages": ["initialize"],
       "relatedTo": [
         { "type": "vi", "id": "set-plugin-timing" },
@@ -64,12 +64,12 @@
       "source": { "originatedIn": "user-manual" }
     },
     {
-      "id": "calculator-using-set-timing-instead-of-resampling",
+      "id": "calculation-using-set-timing-instead-of-resampling",
       "severity": "warning",
-      "title": "Calculators reading FlexLogger channels should use Resampling, not Timing",
+      "title": "Calculation plug-ins reading FlexLogger channels should use Resampling, not Timing",
       "body": "Per PDF page 33, plug-ins that read waveform data from other FlexLogger channels should use `Set Plugin Resampling` rather than `Set Plugin Timing`. Resampling triggers Process.vi when time-aligned input data is ready; periodic timing fires on a fixed clock regardless of input availability — risking misaligned reads.",
-      "fix": "In Initialize.vi for calculators, call `Set Plugin Resampling` with the appropriate mode (Minimum, Maximum, Custom Rate, or Original Rate). Tune Drift Tolerance and Block Size to control how the resampler waits for aligned data.",
-      "templates": ["calculator"],
+      "fix": "In Initialize.vi for calculation plug-ins, call `Set Plugin Resampling` with the appropriate mode (Minimum, Maximum, Custom Rate, or Original Rate). Tune Drift Tolerance and Block Size to control how the resampler waits for aligned data.",
+      "templates": ["calculation"],
       "lifecycleStages": ["initialize"],
       "relatedTo": [
         { "type": "vi", "id": "set-plugin-resampling" },
@@ -84,7 +84,7 @@
       "title": "Writing data to disabled channels causes errors",
       "body": "Users can disable individual channels in FlexLogger. Writing to a disabled channel from `Process.vi` can cause errors or unexpected behavior — the channel still exists in the array but is not accepting data.",
       "fix": "Call `Get Valid Channels` (or `Get Valid Producer Channels`) at the start of Process.vi and only write to channels in the returned list.",
-      "templates": ["producer", "calculator"],
+      "templates": ["producer", "calculation"],
       "lifecycleStages": ["process"],
       "relatedTo": [
         { "type": "vi", "id": "get-valid-channels" },
@@ -99,7 +99,7 @@
       "title": "Timestamp overlaps when writing waveforms",
       "body": "Writing waveforms whose timestamps overlap disrupts both visualization and logging. Typically happens when `dt` or `T0` is configured incorrectly.",
       "fix": "Use `Set Stream Timing` in Configure Session to set `dt` and `T0` properly. The Producer template shows the correct pattern.",
-      "templates": ["producer", "calculator"],
+      "templates": ["producer", "calculation"],
       "lifecycleStages": ["configure-session", "process"],
       "relatedTo": [
         { "type": "vi", "id": "set-stream-timing" },
@@ -127,7 +127,7 @@
       "title": "Resampling mode affects output channel rate",
       "body": "With **Maximum** resampling, all input channels are upsampled to match the fastest channel — your output channel runs at this faster rate too, even if one input was originally slower.",
       "fix": "Use **Produced by Plugin (Resampler timing)** mode on the output channel so it auto-adapts. This doesn't affect the original channels' logged data, only your calculation output.",
-      "templates": ["calculator"],
+      "templates": ["calculation"],
       "resamplingModes": ["minimum", "maximum"],
       "lifecycleStages": ["initialize", "process"],
       "relatedTo": [
@@ -142,7 +142,7 @@
       "title": "Plug-in changes require FlexLogger restart",
       "body": "After rebuilding a plug-in, FlexLogger doesn't automatically detect the update. You must close and reopen the project (or restart FlexLogger) to load the new version.",
       "fix": "During development, keep FlexLogger closed while rebuilding to avoid file-lock errors and stale plug-in state.",
-      "templates": ["producer", "calculator", "consumer", "command"],
+      "templates": ["producer", "calculation", "consumer", "command"],
       "lifecycleStages": ["initialize"],
       "relatedTo": [],
       "source": { "originatedIn": "user-manual" }
@@ -153,7 +153,7 @@
       "title": "Plugin Environment Simulator does not support digital channels",
       "body": "If your plug-in uses digital (boolean) channels, the bundled `Plugin Environment Simulator.vi` cannot exercise them. Test those paths directly in FlexLogger.",
       "fix": "Test analog paths in the simulator, then load the .lvlibp into FlexLogger to test digital channels end-to-end.",
-      "templates": ["producer", "calculator", "consumer"],
+      "templates": ["producer", "calculation", "consumer"],
       "lifecycleStages": ["process"],
       "relatedTo": [],
       "source": { "originatedIn": "user-manual" }
@@ -162,8 +162,8 @@
       "id": "commands-are-not-a-template",
       "severity": "info",
       "title": "Commands are an add-on, not a standalone template",
-      "body": "You cannot create a plug-in that is only a command button. Commands are added on top of an existing Producer, Calculator, or Consumer plug-in by overriding `Handle Notification.vi`.",
-      "fix": "Start from a Producer / Calculator / Consumer template, then add the Command parameter and Handle Notification override.",
+      "body": "You cannot create a plug-in that is only a command button. Commands are added on top of an existing Producer, Calculation, or Consumer plug-in by overriding `Handle Notification.vi`.",
+      "fix": "Start from a Producer / Calculation / Consumer template, then add the Command parameter and Handle Notification override.",
       "templates": ["command"],
       "lifecycleStages": ["initialize", "process"],
       "relatedTo": [

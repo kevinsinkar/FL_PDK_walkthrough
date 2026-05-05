@@ -22,11 +22,11 @@
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$",
-          "description": "Stable kebab-case slug. Usually matches the template key (producer / calculator / consumer / command)."
+          "description": "Stable kebab-case slug. Usually matches the template key (producer / calculation / consumer / command)."
         },
         "template": {
           "type": "string",
-          "enum": ["producer", "calculator", "consumer", "command"]
+          "enum": ["producer", "calculation", "consumer", "command"]
         },
         "title": { "type": "string" },
         "subtitle": { "type": "string" },

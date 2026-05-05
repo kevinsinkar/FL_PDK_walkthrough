@@ -35,7 +35,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["producer", "calculator", "consumer", "command"]
+            "enum": ["producer", "calculation", "consumer", "command"]
           },
           "minItems": 1,
           "description": "Template contexts where this mapping applies. Drives workspace-context filtering. Use all four when the mapping is template-agnostic."
@@ -46,7 +46,7 @@
             "type": "string",
             "enum": ["minimum", "maximum", "custom-rate", "original-rate", "n-a"]
           },
-          "description": "Optional further filter for calculator-context mappings. 'n-a' means resampling does not apply."
+          "description": "Optional further filter for calculation-context mappings. 'n-a' means resampling does not apply."
         },
         "channelCounts": {
           "type": "string",
@@ -79,7 +79,7 @@
             "properties": {
               "template": {
                 "type": "string",
-                "enum": ["producer", "calculator", "consumer", "command"]
+                "enum": ["producer", "calculation", "consumer", "command"]
               },
               "stage": {
                 "type": "string",

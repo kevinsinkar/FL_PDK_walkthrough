@@ -107,18 +107,18 @@
       ]
     },
     {
-      "id": "calculator",
-      "template": "calculator",
+      "id": "calculation",
+      "template": "calculation",
       "title": "Perform Calculation",
       "subtitle": "Read existing FlexLogger channels, compute a derived value, and publish a new channel back.",
-      "summary": "Walks you through building a Calculator plug-in: declare an output channel and a multi-channel selector in **Initialize.vi**, cache the user's calculation choice in **Configure Session.vi**, perform the math in **Process.vi**, and ship a packed library.",
+      "summary": "Walks you through building a Calculation plug-in: declare an output channel and a multi-channel selector in **Initialize.vi**, cache the user's calculation choice in **Configure Session.vi**, perform the math in **Process.vi**, and ship a packed library.",
       "accentColor": "#1DB1DE",
       "steps": [
         {
           "id": "setup",
           "title": "Setup — Install Tools & Create Project",
           "lifecycleStage": null,
-          "description": "Toolchain + Calculator template scaffold.",
+          "description": "Toolchain + Calculation template scaffold.",
           "checks": [
             { "id": "install-labview", "text": "Install **LabVIEW** (with Application Builder Module)." },
             { "id": "install-flexlogger-pdk", "text": "Install **FlexLogger** and the **PDK** via NI Package Manager." },
@@ -143,7 +143,7 @@
             { "id": "set-resampling", "text": "Call `Set Plugin Resampling VI` -> choose mode (**Minimum**, **Maximum**, **Custom Rate**, or **Original Rate**)." },
             { "id": "tune-resampling-knobs", "text": "Set **Drift Tolerance** (history retained for time alignment) and **Block Size** (minimum overlap before Process runs) — and **Resampling Rate** if using Custom Rate." }
           ],
-          "pitfallRefs": ["add-channels-called-multiple-times", "calculator-using-set-timing-instead-of-resampling", "set-timing-and-set-resampling-conflict", "resampling-mode-affects-output-rate"],
+          "pitfallRefs": ["add-channels-called-multiple-times", "calculation-using-set-timing-instead-of-resampling", "set-timing-and-set-resampling-conflict", "resampling-mode-affects-output-rate"],
           "viRefs": ["plugin-write-enum", "plugin-write-n-channel", "create-channel-v2", "add-channels", "set-plugin-resampling"]
         },
         {
@@ -306,14 +306,14 @@
       "template": "command",
       "title": "Command Button (Add-On)",
       "subtitle": "Add a Tare / Zero / Calibrate button to an existing plug-in.",
-      "summary": "Commands aren't a standalone template — they're an add-on. Start from a working Producer / Calculator / Consumer, register a Command parameter, and override `Handle Notification.vi` to handle the press.",
+      "summary": "Commands aren't a standalone template — they're an add-on. Start from a working Producer / Calculation / Consumer, register a Command parameter, and override `Handle Notification.vi` to handle the press.",
       "accentColor": "#1DB1DE",
       "steps": [
         {
           "id": "prerequisites",
           "title": "Prerequisites",
           "lifecycleStage": null,
-          "description": "Commands sit on top of an existing plug-in. You need a working Producer / Calculator / Consumer first.",
+          "description": "Commands sit on top of an existing plug-in. You need a working Producer / Calculation / Consumer first.",
           "checks": [
             { "id": "have-existing-plugin", "text": "You have a working plug-in built from one of the three base templates." },
             { "id": "lifecycle-vis-functional", "text": "Your plug-in's `Initialize.vi`, `Configure Session.vi`, and `Process.vi` are functional." },

@@ -123,8 +123,8 @@
     },
     "template": {
       "type": "string",
-      "enum": ["producer", "calculator", "consumer", "command"],
-      "description": "Canonical template key. Normalized from legacy keys 'produce' (producer), 'calculate' (calculator), 'consume' (consumer), 'command' (command)."
+      "enum": ["producer", "calculation", "consumer", "command"],
+      "description": "Canonical template key. Normalized from legacy keys 'produce' (producer), 'calculate' (calculation), 'consume' (consumer), 'command' (command)."
     },
     "lifecycleStage": {
       "type": "string",

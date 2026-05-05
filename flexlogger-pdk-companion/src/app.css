@@ -139,15 +139,14 @@ button {
   border-radius: 100px;
 }
 .tpl-badge[data-tpl="producer"]   { background: rgba(0, 173, 124, 0.15); color: var(--ni-green-light); }
-.tpl-badge[data-tpl="calculator"] { background: rgba(0, 75, 141, 0.18);  color: var(--calc-blue-light); }
+.tpl-badge[data-tpl="calculation"] { background: rgba(0, 75, 141, 0.18);  color: var(--calc-blue-light); }
 .tpl-badge[data-tpl="consumer"]   { background: rgba(227, 91, 57, 0.15); color: var(--lv-orange-light); }
 .tpl-badge[data-tpl="command"]    { background: rgba(29, 177, 222, 0.18); color: var(--calc-blue-light); }
 
-/* Layout shell */
+/* Layout shell — plain block flow so the workspace header's
+   `position: sticky` has a clean scroll container (the document). */
 .app-shell {
   min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr;
 }
 
 .app-main {

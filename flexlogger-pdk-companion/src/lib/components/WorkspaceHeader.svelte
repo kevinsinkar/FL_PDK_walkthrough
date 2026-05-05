@@ -42,7 +42,7 @@
       </div>
     </div>
 
-    {#if workspace.template === 'calculator'}
+    {#if workspace.template === 'calculation'}
       <div class="ws-group">
         <span class="ws-label">Resampling</span>
         <div class="seg" role="group" aria-label="Resampling mode selector">
@@ -73,6 +73,9 @@
 
 <style>
   .ws-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
@@ -80,6 +83,7 @@
     padding: 12px 32px;
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: saturate(180%) blur(8px);
   }
 
   .brand {
@@ -150,7 +154,7 @@
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
   }
   .seg-btn[data-tpl="producer"][aria-pressed="true"]   { color: var(--ni-green-light); }
-  .seg-btn[data-tpl="calculator"][aria-pressed="true"] { color: var(--calc-blue-light); }
+  .seg-btn[data-tpl="calculation"][aria-pressed="true"] { color: var(--calc-blue-light); }
   .seg-btn[data-tpl="consumer"][aria-pressed="true"]   { color: var(--lv-orange-light); }
   .seg-btn[data-tpl="command"][aria-pressed="true"]    { color: var(--cmd-purple-light); }
 

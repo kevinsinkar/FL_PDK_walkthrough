@@ -42,7 +42,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["producer", "calculator", "consumer", "command"]
+            "enum": ["producer", "calculation", "consumer", "command"]
           },
           "minItems": 1,
           "description": "Templates this pitfall applies to. Drives workspace-context filtering — the dev only sees pitfalls relevant to their current template."

@@ -201,7 +201,7 @@
   .seg-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
   .seg-btn.active { background: var(--bg-elevated); color: var(--text-primary); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
   .seg-btn.active[data-tpl="producer"]   { color: var(--ni-green-light); }
-  .seg-btn.active[data-tpl="calculator"] { color: var(--calc-blue-light); }
+  .seg-btn.active[data-tpl="calculation"] { color: var(--calc-blue-light); }
   .seg-btn.active[data-tpl="consumer"]   { color: var(--lv-orange-light); }
 
   .stage-grid {

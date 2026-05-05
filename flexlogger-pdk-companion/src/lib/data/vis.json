@@ -11,7 +11,7 @@
       "palettePath": "View > Functions Palette > FlexLogger",
       "modes": [
         { "id": "produced-by-plugin", "label": "Produced by Plugin", "description": "Plug-in generates outgoing data on a fixed cadence set by Set Plugin Timing.", "templates": ["producer"] },
-        { "id": "produced-by-plugin-resampler-timing", "label": "Produced by Plugin (Resampler timing)", "description": "Output channel auto-adapts to input rate changes when Resampling Mode is Minimum or Maximum.", "templates": ["calculator"] },
+        { "id": "produced-by-plugin-resampler-timing", "label": "Produced by Plugin (Resampler timing)", "description": "Output channel auto-adapts to input rate changes when Resampling Mode is Minimum or Maximum.", "templates": ["calculation"] },
         { "id": "setpoint-consumed-by-plugin", "label": "Setpoint consumed by Plugin", "description": "Channel renders as a user-editable setpoint widget in the Run/Test panel rather than as an outgoing trace.", "templates": ["consumer"] }
       ],
       "terminals": [
@@ -25,7 +25,7 @@
       ],
       "summary": "Polymorphic VI that defines a new FlexLogger channel. Always called from Initialize.vi. Each call returns one Channel.lvclass object that must be collected into an array and passed to **Add Channels VI** exactly once.",
       "warnings": ["Never wire individual Create Channel outputs straight into Add Channels — collect them into a single array first."],
-      "tips": ["For calculator outputs that should auto-adapt to input rate changes, use **Produced by Plugin (Resampler timing)** mode.", "Channel IDs display best at <= 5 characters."],
+      "tips": ["For calculation outputs that should auto-adapt to input rate changes, use **Produced by Plugin (Resampler timing)** mode.", "Channel IDs display best at <= 5 characters."],
       "userManualSection": "Channel Creation"
     },
     {
@@ -131,7 +131,7 @@
         { "id": "timing-method", "name": "Timing Method", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Periodic / Custom Rate / On Data Ready / Triggered (reserved). Determines when Process.vi is invoked." },
         { "id": "timing-period", "name": "Timing Period (ms)", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Cadence of plug-in execution in milliseconds. Used by Periodic and as a timeout for On Data Ready." }
       ],
-      "summary": "Sets when `Process.vi` runs. Use for Producers and Consumers. **Do not combine with Set Plugin Resampling** for typical calculators — they are mutually exclusive.",
+      "summary": "Sets when `Process.vi` runs. Use for Producers and Consumers. **Do not combine with Set Plugin Resampling** for typical calculation plug-ins — they are mutually exclusive.",
       "warnings": ["Triggered mode is documented but reserved/not supported."]
     },
     {
@@ -147,7 +147,7 @@
         { "id": "block-size", "name": "Block Size (s)", "direction": "input", "uiSurfaces": ["channel-viewer"], "notes": "Affects responsiveness/latency. Smaller block = lower latency, more frequent calls." },
         { "id": "drift-tolerance", "name": "Drift Tolerance (s)", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Affects memory usage and how the plug-in handles asynchronous input streams. No direct UI element." }
       ],
-      "summary": "Triggers `Process.vi` when time-aligned input data is ready. Use for Calculators reading channel data from FlexLogger. Modes: Minimum, Maximum, Custom, Original Rate (single input only)."
+      "summary": "Triggers `Process.vi` when time-aligned input data is ready. Use for calculation plug-ins reading channel data from FlexLogger. Modes: Minimum, Maximum, Custom, Original Rate (single input only)."
     },
     {
       "id": "write-data",
@@ -195,7 +195,7 @@
         { "id": "unique-identifiers", "name": "Unique Identifiers (empty = all)", "direction": "input", "uiSurfaces": ["no-ui"], "notes": "Selects which channels' data to pull from FlexLogger's stream." },
         { "id": "waveforms", "name": "Waveforms (output)", "direction": "output", "uiSurfaces": ["no-ui"], "notes": "Array of input waveforms — consumed by the plug-in." }
       ],
-      "summary": "Reads input waveform data from FlexLogger channels mapped into the plug-in. Calculator's primary input."
+      "summary": "Reads input waveform data from FlexLogger channels mapped into the plug-in. Calculation's primary input."
     },
     {
       "id": "read-1d-wfm-digital",
@@ -323,7 +323,7 @@
       "terminals": [
         { "id": "name", "name": "Name (Unique Channel Identifier)", "direction": "input", "uiSurfaces": ["plugin-properties"], "notes": "Label of a multi-channel selector — user maps MULTIPLE channels." }
       ],
-      "summary": "Creates a multi-channel mapping selector — used by Calculator plug-ins to accept a list of input channels."
+      "summary": "Creates a multi-channel mapping selector — used by Calculation plug-ins to accept a list of input channels."
     },
     {
       "id": "plugin-write-single-digital-channel",

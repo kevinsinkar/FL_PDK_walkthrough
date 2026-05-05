@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import { mappings, getVi, getSurface } from '$lib/data/index.js';
 
-const TEMPLATES = ['producer', 'calculator', 'consumer'];
+const TEMPLATES = ['producer', 'calculation', 'consumer'];
 const STAGES = ['initialize', 'configure-session', 'process', 'cleanup'];
 
 // Block-diagram image per (template, stage). Cleanup uses the consumer BD —
@@ -13,10 +13,10 @@ const BD_IMAGE = {
     process: 'assets/bd-full/producer_process.png',
     cleanup: 'assets/bd-full/consumer_cleanup.png'
   },
-  calculator: {
-    initialize: 'assets/bd-full/calculator_initialize.png',
-    'configure-session': 'assets/bd-full/calculator_configure-session.png',
-    process: 'assets/bd-full/calculator_process.png',
+  calculation: {
+    initialize: 'assets/bd-full/calculation_initialize.png',
+    'configure-session': 'assets/bd-full/calculation_configure-session.png',
+    process: 'assets/bd-full/calculation_process.png',
     cleanup: 'assets/bd-full/consumer_cleanup.png'
   },
   consumer: {
