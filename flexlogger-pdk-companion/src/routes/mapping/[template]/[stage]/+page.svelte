@@ -2,44 +2,34 @@
   import { base } from '$app/paths';
   import Xref from '$lib/components/Xref.svelte';
   import ViIcon from '$lib/components/ViIcon.svelte';
+  import { getPitfall, pitfallsMatching } from '$lib/data/index.js';
 
   let { data } = $props();
-  const { template, stage, bdImage, bdMappings, visibleSurfaces, stageOptions, templates } = data;
+  const { template, stage, bdImage, bdMappings, stageOptions, templates } = data;
 
-  let activeKey = $state(null);
+  // Default to the first mapping so the bottom area shows real content on
+  // first paint — the developer doesn't need to discover the interaction.
+  let activeKey = $state(bdMappings[0]?.key ?? null);
 
   let activeMapping = $derived(activeKey ? bdMappings.find((m) => m.key === activeKey) : null);
-  let activeSurfaceId = $derived(activeMapping?.uiSurfaceId ?? null);
+  let activeSurface = $derived(activeMapping?.surface ?? null);
   let activeHotspotId = $derived(activeMapping?.uiHotspotId ?? null);
+  let activeHotspot = $derived(
+    activeSurface?.hotspotRegions?.find((h) => h.id === activeHotspotId) ?? null
+  );
+
+  // Pitfalls relevant to the current VI (used to surface inline callouts).
+  let relevantPitfalls = $derived(
+    activeMapping
+      ? pitfallsMatching({ viId: activeMapping.viId, lifecycleStage: activeMapping.lifecycleStage })
+      : []
+  );
 
   function selectMapping(key) {
-    activeKey = activeKey === key ? null : key;
+    activeKey = key;
   }
 
-  function selectSurface(surfaceId) {
-    // Click on a surface card jumps to the first BD mapping that targets it.
-    const m = bdMappings.find((mm) => mm.uiSurfaceId === surfaceId);
-    if (m) selectMapping(m.key);
-  }
-
-  function selectSurfaceHotspot(surfaceId, hotspotId) {
-    const m = bdMappings.find((mm) => mm.uiSurfaceId === surfaceId && mm.uiHotspotId === hotspotId);
-    if (m) selectMapping(m.key);
-    else selectSurface(surfaceId);
-  }
-
-  // Build "BD-hotspot link target" map → which surface a given mapping points at.
-  // Used to pulse the surface card whenever its BD hotspot is hovered.
-  let mappingsBySurface = $derived.by(() => {
-    const m = new Map();
-    for (const mm of bdMappings) {
-      if (!m.has(mm.uiSurfaceId)) m.set(mm.uiSurfaceId, []);
-      m.get(mm.uiSurfaceId).push(mm);
-    }
-    return m;
-  });
-
-  // Pretty stage labels.
+  // Pretty stage labels for the selector.
   const STAGE_LABEL = {
     initialize: 'Initialize',
     'configure-session': 'Configure Session',
@@ -56,8 +46,7 @@
   <span class="eyebrow">Block Diagram &harr; FlexLogger UI</span>
   <h1>BD &harr; UI Mapping</h1>
   <p class="lede">
-    Click any terminal in the LabVIEW block diagram to see which FlexLogger UI surface it controls — or click a UI surface to jump to the terminal that drives it.
-    Real screenshots from <code>assets/bd-full/</code> on the left, FlexLogger UI on the right.
+    Click any terminal in the LabVIEW block diagram above to see the FlexLogger UI surface it produces and an explanation of what that terminal controls.
   </p>
 
   <nav class="selectors" aria-label="Template and stage selector">
@@ -85,116 +74,175 @@
   </nav>
 </header>
 
-<div class="stage-grid">
-  <!-- Left pane: BD image with overlaid clickable hotspots -->
-  <section class="bd-pane">
-    <header class="pane-head">
-      <span class="pane-title">LabVIEW Block Diagram</span>
-      <span class="pane-hint">click terminals →</span>
-    </header>
-    <div class="bd-canvas">
-      <div class="bd-img-wrap">
-        <img class="bd-img" src="{base}/{bdImage}" alt="LabVIEW block diagram for {template} {STAGE_LABEL[stage]}" />
-        {#each bdMappings as m (m.key)}
-          <button
-            type="button"
-            class="bd-hot"
-            class:active={activeKey === m.key}
-            class:invisible={!m.surface?.visible}
-            style="left: {m.bdRect[0]}%; top: {m.bdRect[1]}%; width: {m.bdRect[2]}%; height: {m.bdRect[3]}%;"
-            onclick={() => selectMapping(m.key)}
-            title="{m.vi?.canonicalName ?? m.viId} — {m.terminalId} → {m.surface?.label ?? m.uiSurfaceId}"
-            aria-label="Terminal {m.terminalId} on {m.vi?.canonicalName ?? m.viId}"
-            aria-pressed={activeKey === m.key}
-          ></button>
-        {/each}
-      </div>
-    </div>
-  </section>
-
-  <!-- Right pane: list of FlexLogger UI surfaces. Active surface expands to
-       show its screenshot with the matching hotspot pulsing. -->
-  <section class="ui-pane">
-    <header class="pane-head">
-      <span class="pane-title">FlexLogger UI Surfaces</span>
-      <span class="pane-hint">← click surfaces</span>
-    </header>
-    <div class="surface-list">
-      {#each visibleSurfaces as s (s.id)}
-        {@const isActive = activeSurfaceId === s.id}
-        {@const surfaceMappings = mappingsBySurface.get(s.id) ?? []}
-        <div class="surface-card" class:active={isActive} class:invisible={!s.visible}>
-          <button
-            type="button"
-            class="surface-head"
-            onclick={() => selectSurface(s.id)}
-            aria-pressed={isActive}
-          >
-            <span class="surface-icon">{s.icon ?? '◌'}</span>
-            <span class="surface-label">{s.label}</span>
-            <span class="surface-count">{surfaceMappings.length}</span>
-          </button>
-
-          {#if isActive}
-            <div class="surface-body">
-              {#if s.screenshotAsset}
-                <div class="surface-img-wrap">
-                  <img class="surface-img" src="{base}/{s.screenshotAsset}" alt={s.caption ?? s.label} />
-                  {#each (s.hotspotRegions ?? []) as h (h.id)}
-                    {@const isHotActive = activeHotspotId === h.id}
-                    <button
-                      type="button"
-                      class="surface-hot"
-                      class:active={isHotActive}
-                      style="left: {h.rect[0]}%; top: {h.rect[1]}%; width: {h.rect[2]}%; height: {h.rect[3]}%;"
-                      onclick={() => selectSurfaceHotspot(s.id, h.id)}
-                      title={h.label}
-                      aria-label={h.label}
-                      aria-pressed={isHotActive}
-                    ></button>
-                  {/each}
-                </div>
-                {#if s.caption}<p class="surface-caption">{s.caption}</p>{/if}
-              {:else}
-                <p class="surface-where">{s.where ?? ''}</p>
-              {/if}
-            </div>
-          {/if}
-        </div>
+<!-- Top: full-width block diagram with clickable hotspots -->
+<section class="bd-pane">
+  <header class="pane-head">
+    <span class="pane-title">LabVIEW Block Diagram</span>
+    <span class="pane-hint">click a terminal &darr;</span>
+  </header>
+  <div class="bd-canvas">
+    <div class="bd-img-wrap">
+      <img class="bd-img" src="{base}/{bdImage}" alt="LabVIEW block diagram for {template} {STAGE_LABEL[stage]}" />
+      {#each bdMappings as m (m.key)}
+        <button
+          type="button"
+          class="bd-hot"
+          class:active={activeKey === m.key}
+          class:invisible={!m.surface?.visible}
+          style="left: {m.bdRect[0]}%; top: {m.bdRect[1]}%; width: {m.bdRect[2]}%; height: {m.bdRect[3]}%;"
+          onclick={() => selectMapping(m.key)}
+          title="{m.vi?.canonicalName ?? m.viId} — {m.terminalId} → {m.surface?.label ?? m.uiSurfaceId}"
+          aria-label="Terminal {m.terminalId} on {m.vi?.canonicalName ?? m.viId}"
+          aria-pressed={activeKey === m.key}
+        ></button>
       {/each}
     </div>
-  </section>
-</div>
+  </div>
+</section>
 
-<!-- Active-terminal info card -->
+<!-- Bottom: two columns — FL surface left, explanation right -->
 {#if activeMapping}
-  <aside class="info-panel" role="status" aria-live="polite">
-    <div class="info-vi-row">
-      {#if activeMapping.vi}<ViIcon vi={activeMapping.vi} size="md" />{/if}
-      <div class="info-vi">{activeMapping.vi?.canonicalName ?? activeMapping.viId}</div>
-    </div>
-    <div class="info-term">Terminal: <code>{activeMapping.terminalId}</code></div>
-    <div class="info-meta">
-      <Xref type="lifecycle-stage" id={activeMapping.lifecycleStage} />
-      <Xref type="ui-surface" id={activeMapping.uiSurfaceId} label={activeMapping.surface?.label} />
-      {#each activeMapping.templates as t (t)}<span class="tpl-badge" data-tpl={t}>{t}</span>{/each}
-    </div>
-    {#if activeMapping.note}<p class="info-note">{activeMapping.note}</p>{/if}
-    {#if activeMapping.changeImpact}
-      <div class="info-impact">
-        <strong>Change impact:</strong> {activeMapping.changeImpact}
+  <div class="detail-grid">
+    <!-- Left column: the FlexLogger UI surface that this terminal produces -->
+    <section class="fl-pane">
+      <header class="pane-head">
+        <span class="pane-title">FlexLogger UI</span>
+        <span class="pane-hint">{activeSurface?.label ?? '—'}</span>
+      </header>
+      <div class="fl-body">
+        {#if activeSurface && !activeSurface.visible}
+          <div class="fl-empty">
+            <span class="fl-empty-icon">◌</span>
+            <p>
+              This terminal carries data through plug-in dataflow but does <strong>not</strong> produce an operator-visible widget. (Class wire, error cluster, or internal handoff.)
+            </p>
+          </div>
+        {:else if activeSurface?.screenshotAsset}
+          <div class="fl-img-wrap">
+            <img class="fl-img" src="{base}/{activeSurface.screenshotAsset}" alt={activeSurface.caption ?? activeSurface.label} />
+            {#each activeSurface.hotspotRegions ?? [] as h (h.id)}
+              <div
+                class="fl-hot"
+                class:active={activeHotspotId === h.id}
+                style="left: {h.rect[0]}%; top: {h.rect[1]}%; width: {h.rect[2]}%; height: {h.rect[3]}%;"
+                title={h.label}
+                aria-label={h.label}
+              ></div>
+            {/each}
+          </div>
+          {#if activeHotspot}
+            <p class="fl-hot-label"><strong>Highlighted:</strong> {activeHotspot.label}</p>
+          {/if}
+          {#if activeSurface.caption}<p class="fl-caption">{activeSurface.caption}</p>{/if}
+        {:else}
+          <div class="fl-empty">
+            <span class="fl-empty-icon">{activeSurface?.icon ?? '◌'}</span>
+            <p>{activeSurface?.where ?? 'No screenshot available for this surface yet.'}</p>
+          </div>
+        {/if}
       </div>
-    {/if}
-    <div class="info-actions">
-      <Xref type="vi" id={activeMapping.viId} label="Open VI page" />
-    </div>
-  </aside>
+    </section>
+
+    <!-- Right column: VI explanation -->
+    <section class="explain-pane">
+      <header class="pane-head">
+        <span class="pane-title">VI &amp; Terminal Explanation</span>
+        <span class="pane-hint">{activeMapping.terminalId}</span>
+      </header>
+      <div class="explain-body">
+        <div class="explain-vi-head">
+          {#if activeMapping.vi}<ViIcon vi={activeMapping.vi} size="lg" />{/if}
+          <div class="explain-vi-text">
+            <div class="explain-vi-name">{activeMapping.vi?.canonicalName ?? activeMapping.viId}</div>
+            <div class="explain-vi-term">Terminal: <code>{activeMapping.terminalId}</code></div>
+          </div>
+        </div>
+
+        <div class="explain-meta">
+          <Xref type="lifecycle-stage" id={activeMapping.lifecycleStage} />
+          {#if activeMapping.vi}
+            <span class="cat-pill">{activeMapping.vi.category.replace('-', ' ')}</span>
+          {/if}
+          {#each activeMapping.templates as t (t)}<span class="tpl-badge" data-tpl={t}>{t}</span>{/each}
+        </div>
+
+        {#if activeMapping.vi?.summary}
+          <section class="explain-section">
+            <span class="eyebrow">What this VI does</span>
+            <p>{activeMapping.vi.summary}</p>
+          </section>
+        {/if}
+
+        {#if activeMapping.note}
+          <section class="explain-section">
+            <span class="eyebrow">
+              How <code>{activeMapping.terminalId}</code> shows up in
+              {activeSurface?.label ?? 'FlexLogger'}
+            </span>
+            <p>{activeMapping.note}</p>
+            {#if activeHotspot}
+              <p class="explain-hotspot-hint">Maps to the <em>{activeHotspot.label}</em> region highlighted on the left.</p>
+            {/if}
+          </section>
+        {/if}
+
+        {#if activeMapping.changeImpact}
+          <div class="explain-impact">
+            <strong>Change impact:</strong> {activeMapping.changeImpact}
+          </div>
+        {/if}
+
+        {#if activeMapping.vi?.warnings?.length}
+          <section class="explain-section">
+            <span class="eyebrow">Watch out for</span>
+            <ul class="explain-list">
+              {#each activeMapping.vi.warnings as w, i (i)}
+                <li class="explain-warn">{w}</li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
+        {#if activeMapping.vi?.tips?.length}
+          <section class="explain-section">
+            <span class="eyebrow">Tips</span>
+            <ul class="explain-list">
+              {#each activeMapping.vi.tips as t, i (i)}
+                <li class="explain-tip">{t}</li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
+        {#if relevantPitfalls.length}
+          <section class="explain-section">
+            <span class="eyebrow">Related pitfalls</span>
+            <ul class="explain-list-plain">
+              {#each relevantPitfalls as p (p.id)}
+                <li>
+                  <span class="sev sev-{p.severity}">{p.severity}</span>
+                  <Xref type="pitfall" id={p.id} label={p.title} />
+                </li>
+              {/each}
+            </ul>
+          </section>
+        {/if}
+
+        <div class="explain-actions">
+          <Xref type="vi" id={activeMapping.viId} label="Open VI page" />
+          {#if activeSurface}
+            <Xref type="ui-surface" id={activeMapping.uiSurfaceId} label="Open {activeSurface.label}" />
+          {/if}
+        </div>
+      </div>
+    </section>
+  </div>
 {:else}
-  <p class="empty-hint">Click any terminal hotspot in the BD or any UI surface card to see the mapping detail.</p>
+  <p class="empty-hint">No mappings have BD coordinates for this template/stage yet.</p>
 {/if}
 
 <style>
-  .page-head { margin-bottom: 24px; }
+  .page-head { margin-bottom: 20px; }
   h1 { font-size: 24px; font-weight: 700; margin: 6px 0 8px; letter-spacing: -0.4px; }
   .lede { color: var(--text-secondary); font-size: 13px; max-width: 70ch; margin-bottom: 16px; }
 
@@ -208,24 +256,14 @@
   .seg-btn.active[data-tpl="calculation"] { color: var(--calc-blue-light); }
   .seg-btn.active[data-tpl="consumer"]   { color: var(--lv-orange-light); }
 
-  .stage-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 16px;
-    margin-bottom: 16px;
-  }
-  @media (max-width: 960px) {
-    .stage-grid { grid-template-columns: 1fr; }
-  }
-
-  .bd-pane, .ui-pane {
+  /* ──────── shared pane chrome ──────── */
+  .bd-pane, .fl-pane, .explain-pane {
     background: var(--bg-card);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius);
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    min-height: 360px;
   }
   .pane-head {
     padding: 10px 16px;
@@ -233,12 +271,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
   }
   .pane-title { font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-primary); }
   .pane-hint { font-family: var(--mono); font-size: 10px; color: var(--text-muted); }
 
-  .bd-canvas { padding: 14px; overflow: auto; flex: 1; }
-  .bd-img-wrap { position: relative; width: 100%; }
+  /* ──────── BD pane (top, full width) ──────── */
+  .bd-pane { margin-bottom: 16px; }
+  .bd-canvas { padding: 14px; overflow: auto; }
+  .bd-img-wrap { position: relative; width: 100%; max-width: 1100px; margin: 0 auto; }
   .bd-img { display: block; width: 100%; height: auto; border-radius: var(--radius-xs); border: 1px solid var(--border-subtle); background: #fff; }
 
   .bd-hot {
@@ -275,40 +316,20 @@
     50%      { box-shadow: 0 0 0 5px rgba(0, 173, 124, 0.4), 0 0 26px rgba(0, 173, 124, 0.6); }
   }
 
-  .surface-list { padding: 12px; display: flex; flex-direction: column; gap: 10px; flex: 1; overflow-y: auto; }
-  .surface-card { border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-surface); transition: all 0.18s ease; }
-  .surface-card:hover { border-color: var(--text-muted); }
-  .surface-card.active {
-    border-color: var(--ni-green);
-    box-shadow: 0 0 0 2px rgba(0, 173, 124, 0.25), 0 0 24px rgba(0, 173, 124, 0.18);
-    background: rgba(0, 173, 124, 0.04);
+  /* ──────── Detail grid: FL surface (left) + explanation (right) ──────── */
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
   }
-  .surface-card.invisible { border-style: dashed; opacity: 0.7; }
-
-  .surface-head {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    background: transparent;
-    border: none;
-    color: var(--text-primary);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
+  @media (max-width: 960px) {
+    .detail-grid { grid-template-columns: 1fr; }
   }
-  .surface-card.active .surface-head { background: rgba(0, 173, 124, 0.08); border-bottom: 1px solid var(--border-subtle); }
-  .surface-icon { width: 24px; height: 24px; border-radius: 6px; background: rgba(0, 173, 124, 0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
-  .surface-card.invisible .surface-icon { background: rgba(159, 181, 164, 0.1); }
-  .surface-label { flex: 1; }
-  .surface-count { font-family: var(--mono); font-size: 10px; color: var(--text-muted); padding: 1px 6px; background: rgba(255, 255, 255, 0.04); border-radius: 100px; }
 
-  .surface-body { padding: 12px 14px 14px; }
-  .surface-where { font-size: 11px; color: var(--text-muted); font-style: italic; }
-
-  .surface-img-wrap {
+  /* ──── Left column: FL surface ──── */
+  .fl-body { padding: 14px; }
+  .fl-img-wrap {
     position: relative;
     display: block;
     width: 100%;
@@ -317,57 +338,115 @@
     overflow: hidden;
     background: #fff;
   }
-  .surface-img { display: block; width: 100%; height: auto; }
-
-  .surface-hot {
+  .fl-img { display: block; width: 100%; height: auto; }
+  .fl-hot {
     position: absolute;
-    border: 2px dashed rgba(0, 173, 124, 0.55);
+    border: 2px dashed rgba(0, 173, 124, 0.45);
     border-radius: 4px;
-    background: rgba(0, 173, 124, 0.06);
-    cursor: pointer;
+    background: rgba(0, 173, 124, 0.04);
+    pointer-events: none;
     transition: all 0.18s ease;
-    padding: 0;
     z-index: 4;
   }
-  .surface-hot:hover {
-    background: rgba(0, 173, 124, 0.18);
-    border-color: var(--ni-green);
-    box-shadow: 0 0 0 3px rgba(0, 173, 124, 0.18);
-  }
-  .surface-hot.active {
+  .fl-hot.active {
     border-style: solid;
     border-color: var(--ni-green);
     background: rgba(0, 173, 124, 0.22);
     box-shadow: 0 0 0 3px rgba(0, 173, 124, 0.3), 0 0 18px rgba(0, 173, 124, 0.45);
     animation: bdPulse 1.4s ease-in-out infinite;
   }
-  .surface-caption { margin-top: 8px; font-size: 11px; color: var(--text-muted); font-style: italic; line-height: 1.5; }
+  .fl-hot-label { margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
+  .fl-hot-label strong { color: var(--ni-green-light); }
+  .fl-caption { margin-top: 8px; font-size: 11px; color: var(--text-muted); font-style: italic; line-height: 1.5; }
 
-  .info-panel {
-    margin-top: 4px;
-    padding: 16px 18px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--ni-green);
-    border-radius: var(--radius);
+  .fl-empty {
+    padding: 28px 18px;
+    text-align: center;
+    background: repeating-linear-gradient(135deg,
+      rgba(159, 181, 164, 0.04) 0 12px,
+      rgba(159, 181, 164, 0.08) 12px 24px);
+    border: 1px dashed var(--border-subtle);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.6;
   }
-  .info-vi-row { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
-  .info-vi { font-family: var(--mono); font-size: 13px; color: var(--ni-green-light); }
-  .info-term { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; }
-  .info-term code { font-size: 13px; background: rgba(0, 0, 0, 0.3); padding: 2px 8px; }
-  .info-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-  .info-note { font-size: 13px; color: var(--text-secondary); line-height: 1.6; max-width: 70ch; }
-  .info-impact {
-    margin-top: 10px;
-    padding: 10px 12px;
+  .fl-empty-icon { font-size: 28px; display: block; margin-bottom: 8px; color: var(--text-muted); }
+
+  /* ──── Right column: explanation ──── */
+  .explain-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+
+  .explain-vi-head { display: flex; align-items: center; gap: 14px; }
+  .explain-vi-text { min-width: 0; flex: 1; }
+  .explain-vi-name {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ni-green-light);
+    font-weight: 600;
+    word-break: break-word;
+    line-height: 1.3;
+  }
+  .explain-vi-term { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+  .explain-vi-term code { font-size: 11px; }
+
+  .explain-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .cat-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: lowercase;
+    color: var(--text-secondary);
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-subtle);
+    border-radius: 100px;
+  }
+
+  .explain-section { display: flex; flex-direction: column; gap: 6px; }
+  .explain-section .eyebrow { color: var(--text-muted); }
+  .explain-section p { font-size: 13px; line-height: 1.65; color: var(--text-secondary); }
+  .explain-section p code { font-size: 12px; }
+  .explain-hotspot-hint { font-size: 12px !important; font-style: italic; color: var(--text-muted) !important; }
+
+  .explain-impact {
+    padding: 10px 14px;
     background: rgba(245, 212, 0, 0.06);
     border-left: 2px solid var(--lv-yellow);
     border-radius: 0 4px 4px 0;
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--text-secondary);
-    line-height: 1.5;
+    line-height: 1.55;
   }
-  .info-impact strong { color: var(--lv-yellow); }
-  .info-actions { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .explain-impact strong { color: var(--lv-yellow); }
+
+  .explain-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .explain-list li {
+    font-size: 12.5px;
+    line-height: 1.55;
+    padding: 8px 12px;
+    border-radius: var(--radius-xs);
+  }
+  .explain-warn {
+    background: rgba(227, 91, 57, 0.06);
+    border-left: 2px solid var(--severity-critical);
+    color: var(--text-secondary);
+  }
+  .explain-tip {
+    background: rgba(0, 75, 141, 0.06);
+    border-left: 2px solid var(--severity-info);
+    color: var(--text-secondary);
+  }
+
+  .explain-list-plain { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .explain-list-plain li { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+
+  .explain-actions {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
 
   .empty-hint {
     margin-top: 4px;
