@@ -46,6 +46,10 @@
           "enum": ["live", "manual"],
           "description": "'live' = captured against a real FlexLogger session in this repo. 'manual' = scraped from the NI online User Manual; lower-fidelity fallback."
         },
+        "hotspotsAlignedWith": {
+          "type": "string",
+          "description": "Relative POSIX path of the screenshot the hotspotRegions rects were calibrated against. When this differs from screenshotAsset, the viewer suppresses the absolute-positioned hotspot overlay (the rects would land on the wrong pixels) but still exposes hotspots as text metadata. When omitted, callers assume the rects match the current screenshotAsset."
+        },
         "caption": { "type": "string" },
         "hotspotRegions": {
           "type": "array",

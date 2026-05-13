@@ -9,6 +9,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/alternative-configuration-plug-in-parameters__screenshot-6.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/channel-spec-full.png",
       "caption": "NI User Manual — resulting channel table after a parameter-driven channel reconfiguration. (Live capture pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
         { "id": "plugin-group-bar", "rect": [4, 22, 92, 6.5], "label": "Plug-in group bar (Add Channels destination)", "fedBy": ["add-channels:channels"] },
@@ -26,6 +27,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/alternative-configuration-plug-in-parameters__screenshot-5.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/plugin-properties-dialog_str_dbl_int_enum.png",
       "caption": "NI User Manual — resulting plug-in Properties dialog after a parameter set is registered. (Live capture pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
         { "id": "name-field", "rect": [6, 8, 88, 11], "label": "Name field (Plugin Write String)", "fedBy": ["plugin-write-string:name", "plugin-write-string:value"] },
@@ -43,6 +45,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/channel-specific-parameters__screenshot.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/FlexLogger - Ch Config Tachometer.png",
       "caption": "NI User Manual — block-diagram example of `Channel Write Parameter` VIs creating per-channel controls. (Live capture of the Configuration tab pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
         { "id": "config-tab", "rect": [0.5, 0.5, 13, 5], "label": "Configuration tab (active)", "fedBy": [] },
@@ -57,6 +60,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/interactively-testing-plug-ins__screenshot-2.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/FL - Screen - Final Set-up View.png",
       "caption": "NI User Manual — Plugin Environment Simulator running an unmodified Produce Data plug-in, showing the Channel Data chart. (Live FlexLogger Screen tab capture pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
         { "id": "trace-area", "rect": [4, 2, 53, 22], "label": "Trace area (Write Data destination)", "fedBy": ["write-data:data"] },
@@ -73,6 +77,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/interactively-testing-plug-ins__screenshot-5.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/FL - Screen - Final Set-up View.png",
       "caption": "NI User Manual — Plugin Environment Simulator's 'Update Setpoint Channels' widget — used to inject setpoint values into a Consume-Setpoint plug-in. (Live FlexLogger Run/Test panel capture pending — will land when Phase 2 BD work merges to main.)",
       "hotspotRegions": [
         { "id": "slider", "rect": [75, 1, 8, 80], "label": "Setpoint slider / numeric entry", "fedBy": ["create-channel-v2:mode", "create-channel-v2:default-channel-name", "read-latest-setpoints-by-channel-identifier:unique-channel-identifiers"] },
@@ -86,6 +91,7 @@
       "where": "Recorded TDMS file written by FlexLogger. `Set File Metadata` properties land inside the .tdms; `Log Event` entries appear in its Alarms & Events channel.",
       "visible": true,
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-ui/FL - Logging Specifications - TDMS logging.png",
       "caption": "Live FlexLogger Logging Specification tab capture pending — will land when Phase 2 BD work merges to main. The TDMS file `Set File Metadata` writes to lands inside this artifact; open in TDMS Viewer or DIAdem to inspect properties and the Alarms & Events channel.",
       "hotspotRegions": [
         { "id": "base-path", "rect": [5, 18, 60, 5], "label": "Base path (where .tdms files are written)", "fedBy": [] },
@@ -101,6 +107,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/viewing-errors-in-flexlogger__screenshot.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-user-manual/viewing-errors-in-flexlogger__screenshot.png",
       "caption": "NI User Manual screenshot — Errors and Warnings pane (bottom) showing two errors from a plug-in, plus the red error icon next to 'IVI Meter - DC Voltage' in the plug-in header.",
       "hotspotRegions": [
         { "id": "error-icon-on-header", "rect": [13, 21, 2, 5], "label": "Red error icon on plug-in header (fed by error clusters of every VI in Process)", "fedBy": [] },
@@ -115,6 +122,7 @@
       "visible": true,
       "screenshotAsset": "assets/fl-user-manual/commands__screenshot-2.png",
       "imageSource": "manual",
+      "hotspotsAlignedWith": "assets/fl-user-manual/commands__screenshot-2.png",
       "caption": "NI User Manual screenshot — 'Tare' Command button on the Scale plug-in header, between the plug-in name and the Configure gear.",
       "hotspotRegions": [
         { "id": "command-button", "rect": [80, 30, 5, 22], "label": "Command button (Plugin Write Command)", "fedBy": ["plugin-write-command:name"] },

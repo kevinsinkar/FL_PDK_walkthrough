@@ -18,6 +18,15 @@
     activeSurface?.hotspotRegions?.find((h) => h.id === activeHotspotId) ?? null
   );
 
+  // Suppress the overlay boxes when the current screenshot isn't what the
+  // hotspot rects were calibrated against — otherwise the boxes land on the
+  // wrong pixels and mislead the dev.
+  let hotspotsAligned = $derived(
+    !!activeSurface?.screenshotAsset
+      && (!activeSurface.hotspotsAlignedWith
+          || activeSurface.hotspotsAlignedWith === activeSurface.screenshotAsset)
+  );
+
   // Pitfalls relevant to the current VI (used to surface inline callouts).
   let relevantPitfalls = $derived(
     activeMapping
@@ -120,18 +129,25 @@
         {:else if activeSurface?.screenshotAsset}
           <div class="fl-img-wrap">
             <img class="fl-img" src="{base}/{activeSurface.screenshotAsset}" alt={activeSurface.caption ?? activeSurface.label} />
-            {#each activeSurface.hotspotRegions ?? [] as h (h.id)}
-              <div
-                class="fl-hot"
-                class:active={activeHotspotId === h.id}
-                style="left: {h.rect[0]}%; top: {h.rect[1]}%; width: {h.rect[2]}%; height: {h.rect[3]}%;"
-                title={h.label}
-                aria-label={h.label}
-              ></div>
-            {/each}
+            {#if hotspotsAligned}
+              {#each activeSurface.hotspotRegions ?? [] as h (h.id)}
+                <div
+                  class="fl-hot"
+                  class:active={activeHotspotId === h.id}
+                  style="left: {h.rect[0]}%; top: {h.rect[1]}%; width: {h.rect[2]}%; height: {h.rect[3]}%;"
+                  title={h.label}
+                  aria-label={h.label}
+                ></div>
+              {/each}
+            {/if}
           </div>
-          {#if activeHotspot}
+          {#if hotspotsAligned && activeHotspot}
             <p class="fl-hot-label"><strong>Highlighted:</strong> {activeHotspot.label}</p>
+          {:else if !hotspotsAligned && activeHotspot}
+            <p class="fl-hot-label" data-warn>
+              <strong>Region:</strong> {activeHotspot.label}
+              <em>(overlay suppressed — screenshot above is a stand-in; live capture pending)</em>
+            </p>
           {/if}
           {#if activeSurface.caption}<p class="fl-caption">{activeSurface.caption}</p>{/if}
         {:else}
@@ -357,6 +373,9 @@
   }
   .fl-hot-label { margin-top: 10px; font-size: 12px; color: var(--text-secondary); }
   .fl-hot-label strong { color: var(--ni-green-light); }
+  .fl-hot-label[data-warn] { padding: 8px 10px; border-radius: var(--radius-xs); background: rgba(245, 212, 0, 0.06); border-left: 2px solid var(--lv-yellow); }
+  .fl-hot-label[data-warn] strong { color: var(--lv-yellow); }
+  .fl-hot-label[data-warn] em { display: block; margin-top: 2px; font-size: 11px; color: var(--text-muted); font-style: italic; }
   .fl-caption { margin-top: 8px; font-size: 11px; color: var(--text-muted); font-style: italic; line-height: 1.5; }
 
   .fl-empty {
